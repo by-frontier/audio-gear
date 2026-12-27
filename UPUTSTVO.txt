@@ -1,0 +1,23 @@
+GEAR AUDIO — PWA PAKET (INSTALABILNA APLIKACIJA)
+=================================================
+
+U ovom folderu su svi fajlovi potrebni za pravu PWA aplikaciju:
+- index.html      (tvoj muzički plejer)
+- manifest.json   (ime, boje i ikonice aplikacije)
+- sw.js           (omogućava rad bez interneta / keširanje)
+- icon-192.png    (ikonica za ekran telefona)
+- icon-512.png    (velika ikonica za instalaciju)
+
+KAKO DA JE INSTALIRAŠ NA TELEFON (2 MINUTA, BESPLATNO)
+-------------------------------------------------------
+PWA aplikacija zahteva HTTPS adresu da bi telefon ponudio dugme "Instaliraj".
+
+Najbrži način (bez registracije komplikovanih alata):
+1. Otpakuj ovaj .zip folder.
+2. Otvori https://app.netlify.com/drop (ili GitHub Pages ako imaš nalog).
+3. Prevuci ceo otpakovani folder (sa index.html, manifest.json, sw.js i ikonicama).
+4. Dobićeš svoj link (https://...). Otvori taj link na telefonu:
+   - Android (Chrome): meni (tri tačke) -> "Dodaj na početni ekran" / "Instaliraj aplikaciju".
+   - iPhone (Safari): dugme Share -> "Add to Home Screen".
+
+Posle instalacije, aplikacija se otvara preko celog ekrana sa tvojom Gear Audio ikonicom i radi oflajn!
