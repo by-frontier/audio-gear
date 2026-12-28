@@ -1,6 +1,6 @@
 GEAR AUDIO — MUZIČKI PLEJER (MODEL 2026)
 ========================================
-by-frontier.github.io/player/
+https://by-frontier.github.io/player/
 
 O APLIKACIJI
 - Naziv: Gear Audio — Muzički Plejer (PWA aplikacija, radi i oflajn)
