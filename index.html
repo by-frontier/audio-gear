@@ -2937,13 +2937,24 @@
         ensureAudio();
         attachAudio();
         applyPlaybackRate();
-        audio.play().then(() => {
-          isPlaying = true;
-          updateUI();
-        }).catch(() => {
-          isPlaying = false;
-          updateUI();
-        });
+        const startAudioPlay = () => {
+          audio.play().then(() => {
+            isPlaying = true;
+            updateUI();
+            syncMediaPositionState();
+          }).catch(() => {
+            isPlaying = false;
+            updateUI();
+          });
+        };
+        if (audioCtx && audioCtx.state === "suspended") {
+          Promise.race([
+            audioCtx.resume().catch(() => {}),
+            new Promise((res) => setTimeout(res, 180))
+          ]).then(startAudioPlay);
+        } else {
+          startAudioPlay();
+        }
       }
     }
 
@@ -3021,18 +3032,46 @@
       updateMediaSession();
     }
 
+    let lastMediaMetaKey = "";
+    let lastPosSyncAt = 0;
+
+    function syncMediaPositionState(force = false) {
+      if (!("mediaSession" in navigator) || typeof navigator.mediaSession.setPositionState !== "function") return;
+      if (onlineMode === "youtube" || onlineMode === "spotify") return;
+      const now = Date.now();
+      if (!force && now - lastPosSyncAt < 900) return;
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      try {
+        const pos = Math.max(0, Math.min(audio.duration, Number.isFinite(audio.currentTime) ? audio.currentTime : 0));
+        const rate = (Number.isFinite(audio.playbackRate) && audio.playbackRate > 0) ? audio.playbackRate : 1;
+        navigator.mediaSession.setPositionState({
+          duration: audio.duration,
+          playbackRate: rate,
+          position: pos
+        });
+        lastPosSyncAt = now;
+      } catch {
+        // Ignore on unsupported browsers
+      }
+    }
+
     function updateMediaSession() {
       if (!("mediaSession" in navigator)) return;
       try {
         const curTitle = (trackTitle.textContent || "Audio Gear").trim();
         const curArtist = (trackArtist.textContent || "Audio Gear").trim();
-        if (typeof MediaMetadata !== "undefined") {
+        const coverSrc = (!onlineMode && playlist[currentIndex] && playlist[currentIndex].cover)
+          ? playlist[currentIndex].cover
+          : "";
+        const metaKey = `${curTitle}|${curArtist}|${coverSrc.length}|${coverSrc.slice(-24)}`;
+        if (typeof MediaMetadata !== "undefined" && metaKey !== lastMediaMetaKey) {
+          lastMediaMetaKey = metaKey;
           navigator.mediaSession.metadata = new MediaMetadata({
             title: curTitle,
             artist: curArtist,
             album: "Audio Gear",
-            artwork: (!onlineMode && playlist[currentIndex] && playlist[currentIndex].cover)
-              ? [{ src: playlist[currentIndex].cover }]
+            artwork: coverSrc
+              ? [{ src: coverSrc }]
               : [
                   { src: "./icon-192.png", sizes: "192x192", type: "image/png" },
                   { src: "./icon-512.png", sizes: "512x512", type: "image/png" }
@@ -3055,8 +3094,9 @@
       safeSet("previoustrack", () => prevBtn.click());
       safeSet("nexttrack", () => nextBtn.click());
       safeSet("seekto", (details) => {
-        if (!onlineMode && details && Number.isFinite(details.seekTime) && audio.duration) {
+        if (!onlineMode && details && Number.isFinite(details.seekTime) && Number.isFinite(audio.duration) && audio.duration > 0) {
           audio.currentTime = Math.max(0, Math.min(audio.duration, details.seekTime));
+          syncMediaPositionState(true);
         }
       });
     }
@@ -3587,6 +3627,7 @@
         durationEl.textContent = formatTime(audio.duration);
         renderPlaylist();
       }
+      syncMediaPositionState(true);
     });
 
     audio.addEventListener("timeupdate", () => {
@@ -3595,6 +3636,42 @@
         currentTimeEl.textContent = formatTime(audio.currentTime);
         progressBar.value = (audio.currentTime / audio.duration) * 100;
         updateSliderFill(progressBar);
+      }
+      if (isPlaying) syncMediaPositionState(false);
+    });
+
+    audio.addEventListener("play", () => {
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      if (!isPlaying && onlineMode !== "youtube" && onlineMode !== "spotify") {
+        isPlaying = true;
+        updateUI();
+      }
+      syncMediaPositionState(true);
+    });
+
+    audio.addEventListener("pause", () => {
+      if (audio.ended) return;
+      if (isPlaying && onlineMode !== "youtube" && onlineMode !== "spotify") {
+        isPlaying = false;
+        updateUI();
+      }
+      syncMediaPositionState(true);
+    });
+
+    audio.addEventListener("seeked", () => syncMediaPositionState(true));
+    audio.addEventListener("ratechange", () => syncMediaPositionState(true));
+    audio.addEventListener("error", () => {
+      if (onlineMode !== "youtube" && onlineMode !== "spotify") {
+        isPlaying = false;
+        updateUI();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && isPlaying && audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
       }
     });
 
