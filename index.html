@@ -274,6 +274,39 @@
       margin-bottom: 22px;
     }
 
+    .meta.has-cover {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .meta-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cover-art {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      background: #0d0f11;
+    }
+
+    .track-thumb {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #0d0f11;
+    }
+
     .track-title {
       font-size: 22px;
       font-weight: 800;
@@ -1375,9 +1408,12 @@
         <span class="spec-badge" id="statusBadge">Standby</span>
       </div>
 
-      <div class="meta">
-        <h1 class="track-title" id="trackTitle">Nema pesama</h1>
-        <p class="track-artist" id="trackArtist">Dodaj pesme u Meni → Lista</p>
+      <div class="meta" id="metaBox">
+        <img class="cover-art" id="coverArt" alt="" hidden />
+        <div class="meta-text">
+          <h1 class="track-title" id="trackTitle">Nema pesama</h1>
+          <p class="track-artist" id="trackArtist">Dodaj pesme u Meni → Lista</p>
+        </div>
       </div>
 
       <div class="progress-wrap">
@@ -1539,6 +1575,8 @@
     const tickerTrack = document.getElementById("tickerTrack");
     const trackCode = document.getElementById("trackCode");
     const statusBadge = document.getElementById("statusBadge");
+    const metaBox = document.getElementById("metaBox");
+    const coverArt = document.getElementById("coverArt");
     const trackTitle = document.getElementById("trackTitle");
     const trackArtist = document.getElementById("trackArtist");
     const progressBar = document.getElementById("progressBar");
@@ -2028,6 +2066,135 @@
       }, stepMs);
     }
 
+    function readSynchsafe(view, off) {
+      return ((view.getUint8(off) & 0x7f) << 21)
+        | ((view.getUint8(off + 1) & 0x7f) << 14)
+        | ((view.getUint8(off + 2) & 0x7f) << 7)
+        | (view.getUint8(off + 3) & 0x7f);
+    }
+
+    function readAscii(bytes, start, end) {
+      let s = "";
+      for (let i = start; i < end && i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+      return s;
+    }
+
+    function skipId3String(bytes, pos, limit, encoding) {
+      if (encoding === 1 || encoding === 2) {
+        while (pos + 1 < limit) {
+          if (bytes[pos] === 0 && bytes[pos + 1] === 0) return pos + 2;
+          pos += 2;
+        }
+        return limit;
+      }
+      while (pos < limit) {
+        if (bytes[pos] === 0) return pos + 1;
+        pos += 1;
+      }
+      return limit;
+    }
+
+    function bytesToDataUrl(bytes, mime) {
+      return new Promise((resolve) => {
+        try {
+          const blob = new Blob([bytes], { type: mime || "image/jpeg" });
+          const reader = new FileReader();
+          reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(blob);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function extractId3Cover(blob) {
+      try {
+        if (!blob || blob.size < 10) return null;
+        const headBuf = await blob.slice(0, 10).arrayBuffer();
+        const headView = new DataView(headBuf);
+        if (headView.getUint8(0) !== 0x49 || headView.getUint8(1) !== 0x44 || headView.getUint8(2) !== 0x33) {
+          return null; // Not ID3v2
+        }
+        const verMajor = headView.getUint8(3);
+        const flags = headView.getUint8(5);
+        const tagSize = readSynchsafe(headView, 6);
+        const readLen = Math.min(blob.size, tagSize + 10, 6 * 1024 * 1024);
+        const buf = await blob.slice(0, readLen).arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const view = new DataView(buf);
+        let pos = 10;
+        const end = Math.min(bytes.length, 10 + tagSize);
+
+        // Skip extended header if present (v2.3 / v2.4)
+        if ((flags & 0x40) && pos + 4 <= end) {
+          const extSize = verMajor === 4 ? readSynchsafe(view, pos) : view.getUint32(pos, false);
+          pos += verMajor === 4 ? extSize : extSize + 4;
+        }
+
+        while (pos < end) {
+          if (bytes[pos] === 0) break;
+          let frameId, frameSize, headerSize;
+          if (verMajor === 2) {
+            if (pos + 6 > end) break;
+            frameId = readAscii(bytes, pos, pos + 3);
+            frameSize = (bytes[pos + 3] << 16) | (bytes[pos + 4] << 8) | bytes[pos + 5];
+            headerSize = 6;
+          } else {
+            if (pos + 10 > end) break;
+            frameId = readAscii(bytes, pos, pos + 4);
+            frameSize = verMajor === 4 ? readSynchsafe(view, pos + 4) : view.getUint32(pos + 4, false);
+            headerSize = 10;
+          }
+          if (frameSize <= 0) break;
+          const dataStart = pos + headerSize;
+          const dataEnd = Math.min(end, dataStart + frameSize);
+
+          if ((verMajor === 2 && frameId === "PIC") || (verMajor >= 3 && frameId === "APIC")) {
+            let p = dataStart;
+            const encoding = bytes[p++];
+            let mime = "image/jpeg";
+            if (verMajor === 2) {
+              const fmt = readAscii(bytes, p, p + 3).toUpperCase();
+              p += 3;
+              mime = fmt === "PNG" ? "image/png" : "image/jpeg";
+            } else {
+              const mimeStart = p;
+              while (p < dataEnd && bytes[p] !== 0) p++;
+              mime = readAscii(bytes, mimeStart, p).trim().toLowerCase() || "image/jpeg";
+              p++; // skip null
+              if (mime === "jpg") mime = "image/jpeg";
+              if (mime === "image/jpg") mime = "image/jpeg";
+              if (!mime.startsWith("image/")) mime = "image/jpeg";
+            }
+            p++; // skip picture type byte
+            p = skipId3String(bytes, p, dataEnd, encoding);
+            if (p < dataEnd) {
+              const imgBytes = bytes.slice(p, dataEnd);
+              return await bytesToDataUrl(imgBytes, mime);
+            }
+          }
+          pos = dataEnd;
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    }
+
+    function applyCoverArt(coverUrl) {
+      if (!coverArt || !metaBox) return;
+      if (coverUrl && !onlineMode) {
+        coverArt.src = coverUrl;
+        coverArt.hidden = false;
+        metaBox.classList.add("has-cover");
+      } else {
+        coverArt.removeAttribute("src");
+        coverArt.hidden = true;
+        metaBox.classList.remove("has-cover");
+      }
+    }
+
     function renderEmptyPlayerState() {
       stopDemo();
       audio.pause();
@@ -2038,6 +2205,7 @@
       trackCode.textContent = "READY";
       trackTitle.textContent = "Nema pesama";
       trackArtist.textContent = "Dodaj pesme u Meni → Lista";
+      applyCoverArt(null);
       currentTimeEl.textContent = "0:00";
       durationEl.textContent = "0:00";
       progressBar.value = 0;
@@ -2193,6 +2361,8 @@
       speedBtns.forEach((b) => b.classList.toggle("active", parseFloat(b.dataset.speed) === playbackSpeed));
       volumePct.textContent = `${Math.round(parseFloat(volumeBar.value) * 100)}%`;
       updateSliderFill(volumeBar);
+      const curTrk = playlist[currentIndex];
+      applyCoverArt(!onlineMode && curTrk ? curTrk.cover : null);
       updateMediaSession();
     }
 
@@ -2206,10 +2376,12 @@
             title: curTitle,
             artist: curArtist,
             album: "Audio Gear",
-            artwork: [
-              { src: "./icon-192.png", sizes: "192x192", type: "image/png" },
-              { src: "./icon-512.png", sizes: "512x512", type: "image/png" }
-            ]
+            artwork: (!onlineMode && playlist[currentIndex] && playlist[currentIndex].cover)
+              ? [{ src: playlist[currentIndex].cover }]
+              : [
+                  { src: "./icon-192.png", sizes: "192x192", type: "image/png" },
+                  { src: "./icon-512.png", sizes: "512x512", type: "image/png" }
+                ]
           });
         }
         navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
@@ -2310,6 +2482,13 @@
           renderPlaylist();
         });
 
+        if (track.cover) {
+          const th = document.createElement("img");
+          th.className = "track-thumb";
+          th.src = track.cover;
+          th.alt = "";
+          li.appendChild(th);
+        }
         li.appendChild(info);
         li.appendChild(dur);
         li.appendChild(fav);
@@ -2538,8 +2717,16 @@
           duration: 0,
           url
         };
-        const record = { id, title: item.title, artist: item.artist, duration: 0, blob: file, addedAt: Date.now() };
+        const record = { id, title: item.title, artist: item.artist, duration: 0, blob: file, addedAt: Date.now(), cover: null, coverChecked: false };
         idbPutTrack(record);
+        extractId3Cover(file).then((coverUrl) => {
+          record.cover = coverUrl || null;
+          record.coverChecked = true;
+          item.cover = coverUrl || null;
+          idbPutTrack(record);
+          if (playlist[currentIndex] && playlist[currentIndex].id === item.id) updateUI();
+          renderPlaylist();
+        });
         const probe = new Audio();
         probe.src = url;
         probe.addEventListener("loadedmetadata", () => {
@@ -2788,14 +2975,26 @@
         savedLocals.forEach((rec) => {
           if (!rec || !rec.blob || playlist.some((t) => t.id === rec.id)) return;
           const url = URL.createObjectURL(rec.blob);
-          playlist.push({
+          const item = {
             id: rec.id,
             type: "local",
             title: rec.title || "Audio Gear",
             artist: (rec.artist && rec.artist !== "Moj Fajl") ? rec.artist : "Audio Gear",
             duration: Number.isFinite(rec.duration) ? rec.duration : 0,
+            cover: rec.cover || null,
             url
-          });
+          };
+          playlist.push(item);
+          if (!rec.coverChecked && rec.blob) {
+            extractId3Cover(rec.blob).then((coverUrl) => {
+              rec.cover = coverUrl || null;
+              rec.coverChecked = true;
+              item.cover = coverUrl || null;
+              idbPutTrack(rec);
+              if (playlist[currentIndex] && playlist[currentIndex].id === item.id) updateUI();
+              renderPlaylist();
+            });
+          }
         });
       }
       const initialIdx = savedTrackId
