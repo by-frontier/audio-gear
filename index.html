@@ -3128,17 +3128,25 @@
     let lastMediaMetaKey = "";
     let lastPosSyncAt = 0;
 
-    function syncMediaPositionState(force = false) {
+    function syncMediaPositionState(force = false, explicitPos = null) {
       if (!("mediaSession" in navigator) || typeof navigator.mediaSession.setPositionState !== "function") return;
       if (onlineMode === "youtube" || onlineMode === "spotify") return;
+      if (!force && audio.seeking) return;
       const now = Date.now();
       if (!force && now - lastPosSyncAt < 900) return;
-      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      const curTrack = playlist[currentIndex];
+      const dur = (Number.isFinite(audio.duration) && audio.duration > 0)
+        ? audio.duration
+        : (curTrack && Number.isFinite(curTrack.duration) && curTrack.duration > 0 ? curTrack.duration : 0);
+      if (!dur) return;
       try {
-        const pos = Math.max(0, Math.min(audio.duration, Number.isFinite(audio.currentTime) ? audio.currentTime : 0));
+        const rawPos = Number.isFinite(explicitPos)
+          ? explicitPos
+          : (Number.isFinite(audio.currentTime) ? audio.currentTime : 0);
+        const pos = Math.max(0, Math.min(dur, rawPos));
         const rate = (Number.isFinite(audio.playbackRate) && audio.playbackRate > 0) ? audio.playbackRate : 1;
         navigator.mediaSession.setPositionState({
-          duration: audio.duration,
+          duration: dur,
           playbackRate: rate,
           position: pos
         });
@@ -3187,10 +3195,50 @@
       safeSet("previoustrack", () => prevBtn.click());
       safeSet("nexttrack", () => nextBtn.click());
       safeSet("seekto", (details) => {
-        if (!onlineMode && details && Number.isFinite(details.seekTime) && Number.isFinite(audio.duration) && audio.duration > 0) {
-          audio.currentTime = Math.max(0, Math.min(audio.duration, details.seekTime));
-          syncMediaPositionState(true);
+        if (onlineMode === "youtube" || onlineMode === "spotify" || !details || !Number.isFinite(details.seekTime)) return;
+        const curTrack = playlist[currentIndex];
+        const dur = (Number.isFinite(audio.duration) && audio.duration > 0)
+          ? audio.duration
+          : (curTrack && Number.isFinite(curTrack.duration) && curTrack.duration > 0 ? curTrack.duration : 0);
+        if (!dur) return;
+        const target = Math.max(0, Math.min(dur, details.seekTime));
+        try {
+          if (details.fastSeek && typeof audio.fastSeek === "function") {
+            audio.fastSeek(target);
+          } else {
+            audio.currentTime = target;
+          }
+        } catch {
+          try { audio.currentTime = target; } catch {}
         }
+        currentTimeEl.textContent = formatTime(target);
+        progressBar.value = (target / dur) * 100;
+        updateSliderFill(progressBar);
+        syncMediaPositionState(true, target);
+      });
+      safeSet("seekbackward", (details) => {
+        if (onlineMode === "youtube" || onlineMode === "spotify") return;
+        const step = (details && Number.isFinite(details.seekOffset)) ? details.seekOffset : 10;
+        const dur = (Number.isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 0;
+        if (!dur) return;
+        const target = Math.max(0, Math.min(dur, (audio.currentTime || 0) - step));
+        audio.currentTime = target;
+        currentTimeEl.textContent = formatTime(target);
+        progressBar.value = (target / dur) * 100;
+        updateSliderFill(progressBar);
+        syncMediaPositionState(true, target);
+      });
+      safeSet("seekforward", (details) => {
+        if (onlineMode === "youtube" || onlineMode === "spotify") return;
+        const step = (details && Number.isFinite(details.seekOffset)) ? details.seekOffset : 10;
+        const dur = (Number.isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 0;
+        if (!dur) return;
+        const target = Math.max(0, Math.min(dur, (audio.currentTime || 0) + step));
+        audio.currentTime = target;
+        currentTimeEl.textContent = formatTime(target);
+        progressBar.value = (target / dur) * 100;
+        updateSliderFill(progressBar);
+        syncMediaPositionState(true, target);
       });
     }
     registerMediaSessionHandlers();
@@ -3555,8 +3603,11 @@
         demoElapsed = pct * track.duration;
         demoStep = Math.floor((demoElapsed * 1000) / track.intervalMs);
         currentTimeEl.textContent = formatTime(demoElapsed);
-      } else if (Number.isFinite(audio.duration)) {
-        audio.currentTime = pct * audio.duration;
+      } else if (track && Number.isFinite(audio.duration) && audio.duration > 0) {
+        const target = Math.max(0, Math.min(audio.duration, pct * audio.duration));
+        audio.currentTime = target;
+        currentTimeEl.textContent = formatTime(target);
+        syncMediaPositionState(true, target);
       }
     });
 
