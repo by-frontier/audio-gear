@@ -1371,13 +1371,13 @@
     <!-- Centralni panel -->
     <section class="body-plate">
       <div class="spec-row">
-        <span id="trackCode">TRK // 01</span>
+        <span id="trackCode">READY</span>
         <span class="spec-badge" id="statusBadge">Standby</span>
       </div>
 
       <div class="meta">
-        <h1 class="track-title" id="trackTitle">Lagani Rock</h1>
-        <p class="track-artist" id="trackArtist">Električni Riff</p>
+        <h1 class="track-title" id="trackTitle">Nema pesama</h1>
+        <p class="track-artist" id="trackArtist">Dodaj pesme u Meni → Lista</p>
       </div>
 
       <div class="progress-wrap">
@@ -1385,7 +1385,7 @@
         <div class="time-row">
           <span id="currentTime">0:00</span>
           <span id="sleepCountdown" class="sleep-countdown" hidden></span>
-          <span id="duration">0:16</span>
+          <span id="duration">0:00</span>
         </div>
       </div>
 
@@ -1670,41 +1670,7 @@
       }
     ];
 
-    const playlist = [
-      {
-        id: "demo-1",
-        type: "demo",
-        title: "Lagani Rock",
-        artist: "Električni Riff",
-        duration: 16,
-        intervalMs: 260,
-        wave: "sawtooth",
-        notes: [110.00, 110.00, 130.81, 110.00, 146.83, 110.00, 130.81, 98.00, 87.31, 87.31, 110.00, 87.31, 98.00, 98.00, 123.47, 146.83],
-        bass: [55.00, 55.00, 43.65, 49.00]
-      },
-      {
-        id: "demo-2",
-        type: "demo",
-        title: "Noćni Puls",
-        artist: "Studio Demo",
-        duration: 16,
-        intervalMs: 360,
-        wave: "triangle",
-        notes: [146.83, 174.61, 220.00, 261.63, 130.81, 164.81, 196.00, 246.94, 116.54, 146.83, 174.61, 220.00, 130.81, 146.83, 174.61, 196.00],
-        bass: [73.42, 65.41, 58.27, 65.41]
-      },
-      {
-        id: "demo-3",
-        type: "demo",
-        title: "Svetli Talas",
-        artist: "Morski Synth",
-        duration: 18,
-        intervalMs: 520,
-        wave: "sine",
-        notes: [196.00, 246.94, 293.66, 392.00, 164.81, 196.00, 246.94, 329.63, 146.83, 220.00, 293.66, 369.99, 130.81, 196.00, 261.63, 329.63],
-        bass: [98.00, 82.41, 73.42, 65.41]
-      }
-    ];
+    const playlist = [];
 
     let currentIndex = 0;
     let finishIndex = 0;
@@ -2062,8 +2028,30 @@
       }, stepMs);
     }
 
+    function renderEmptyPlayerState() {
+      stopDemo();
+      audio.pause();
+      audio.removeAttribute("src");
+      isPlaying = false;
+      currentIndex = 0;
+      savedTrackId = null;
+      trackCode.textContent = "READY";
+      trackTitle.textContent = "Nema pesama";
+      trackArtist.textContent = "Dodaj pesme u Meni → Lista";
+      currentTimeEl.textContent = "0:00";
+      durationEl.textContent = "0:00";
+      progressBar.value = 0;
+      updateSliderFill(progressBar);
+      updateTicker({ title: "Audio Gear", artist: "" });
+      updateUI();
+      renderPlaylist();
+    }
+
     function loadTrack(idx, autoPlay = false) {
-      if (!playlist.length) return;
+      if (!playlist.length) {
+        if (!onlineMode) renderEmptyPlayerState();
+        return;
+      }
       if (onlineMode) {
         if (onlineMode === "youtube") ytCommand("pauseVideo");
         onlineMode = null; onlineEmbedUrl = ""; onlineActive = false;
@@ -2116,7 +2104,10 @@
         return;
       }
       const track = playlist[currentIndex];
-      if (!track) return;
+      if (!track) {
+        showToast("Dodaj pesme u Meni → Lista");
+        return;
+      }
       if (track.type === "demo") {
         startDemo(track);
       } else {
@@ -2258,7 +2249,7 @@
       if (!items.length) {
         const li = document.createElement("li");
         li.className = "empty-msg";
-        li.textContent = onlyFavorites ? "Nema omiljenih pesama." : "Nema rezultata.";
+        li.textContent = !playlist.length ? "Lista je prazna. Dodaj svoje pesme." : (onlyFavorites ? "Nema omiljenih pesama." : "Nema rezultata.");
         playlistEl.appendChild(li);
         return;
       }
@@ -2543,7 +2534,7 @@
           id,
           type: "local",
           title: file.name.replace(/\.[^/.]+$/, ""),
-          artist: "Moj Fajl",
+          artist: "Audio Gear",
           duration: 0,
           url
         };
@@ -2800,8 +2791,8 @@
           playlist.push({
             id: rec.id,
             type: "local",
-            title: rec.title || "Moj Fajl",
-            artist: rec.artist || "Moj Fajl",
+            title: rec.title || "Audio Gear",
+            artist: (rec.artist && rec.artist !== "Moj Fajl") ? rec.artist : "Audio Gear",
             duration: Number.isFinite(rec.duration) ? rec.duration : 0,
             url
           });
