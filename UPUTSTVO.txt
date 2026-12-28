@@ -1,23 +1,25 @@
-GEAR AUDIO — PWA PAKET (INSTALABILNA APLIKACIJA)
-=================================================
+GEAR AUDIO — MUZIČKI PLEJER (MODEL 2026)
+========================================
 
-U ovom folderu su svi fajlovi potrebni za pravu PWA aplikaciju:
-- index.html      (tvoj muzički plejer)
-- manifest.json   (ime, boje i ikonice aplikacije)
-- sw.js           (omogućava rad bez interneta / keširanje)
-- icon-192.png    (ikonica za ekran telefona)
-- icon-512.png    (velika ikonica za instalaciju)
+O APLIKACIJI
+- Naziv: Gear Audio — Muzički Plejer (PWA aplikacija, radi i oflajn)
+- Zvuk: Hi-Fi Web Audio (stabilan playback bafer, limiter -1.5 dB protiv izobličenja, očuvanje visine tona pri promeni brzine, 3-pojasni EQ + "Pure (0)" reset)
+- Izgled: 5 finiša (Mesing/Hrom, Bakar/Titan, M-93 Maskirna/SMB, Čelik Plava/Srebro, Cigla & Pesak) u 2D i 3D modu
+- Kontrole na šrafovima:
+  • Gornji desni šraf  -> otvara MENI (Lista, Onlajn, Opcije)
+  • Donji levi šraf    -> prebacuje 2D / 3D mod
+  • Donji desni šraf   -> menja finiš (1–5)
+- Čuvanje podataka: pesme ostaju sačuvane u telefonu (IndexedDB), podešavanja u memoriji pregledača (localStorage)
+- Podržani fajlovi: MP3, WAV, OGG, M4A, FLAC, AAC + Onlajn tab (YouTube, Spotify, direktni audio linkovi)
 
-KAKO DA JE INSTALIRAŠ NA TELEFON (2 MINUTA, BESPLATNO)
--------------------------------------------------------
-PWA aplikacija zahteva HTTPS adresu da bi telefon ponudio dugme "Instaliraj".
+FAJLOVI U PAKETU
+- index.html, manifest.json, sw.js, icon-192.png, icon-512.png
 
-Najbrži način (bez registracije komplikovanih alata):
-1. Otpakuj ovaj .zip folder.
-2. Otvori https://app.netlify.com/drop (ili GitHub Pages ako imaš nalog).
-3. Prevuci ceo otpakovani folder (sa index.html, manifest.json, sw.js i ikonicama).
-4. Dobićeš svoj link (https://...). Otvori taj link na telefonu:
-   - Android (Chrome): meni (tri tačke) -> "Dodaj na početni ekran" / "Instaliraj aplikaciju".
-   - iPhone (Safari): dugme Share -> "Add to Home Screen".
+KAKO INSTALIRATI (GitHub Pages)
+1. Otpakuj player.zip i otpremi sve fajlove (bez podfoldera) u svoj GitHub repozitorijum.
+2. U repozitorijumu otvori Settings -> Pages -> Source: Deploy from a branch (main / root) -> Save.
+3. Otvori dobijeni https:// link na telefonu:
+   • Android (Chrome): tri tačke (⋮) -> "Instaliraj aplikaciju" (ili "Dodaj na početni ekran")
+   • iPhone (Safari): Share -> "Add to Home Screen"
 
-Posle instalacije, aplikacija se otvara preko celog ekrana sa tvojom Gear Audio ikonicom i radi oflajn!
+Ažuriranje: zameni fajlove na GitHub-u — nova verzija se automatski učitava (sw.js keš: gear-audio-pwa-v7).

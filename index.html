@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muzički Plejer — Tactical Gear</title>
+  <title>Gear Audio — Muzički Plejer</title>
+  <meta name="theme-color" content="#15171a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Gear Audio" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
   <style>
     :root {
       --page-bg: #f6f6f4;
@@ -657,12 +664,35 @@
     .setting-label {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-family: var(--font-mono);
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--silver);
+    }
+
+    .eq-reset-btn {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--silver);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .eq-reset-btn:hover,
+    .eq-reset-btn:active {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--accent, #c79a52);
+      color: #fff;
     }
 
     .chip-row {
@@ -832,7 +862,7 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     }
 
-    /* 3D režim za svih 5 varijanti (prebacuje se donjim levim dugmetom: Klasični 2D <-> 3D CNC) */
+    /* 3D režim za svih 5 varijanti (prebacuje se donjim levim dugmetom: Klasični 2D <-> 3D) */
     .device.mode-3d {
       border: none;
       border-radius: 36px;
@@ -971,22 +1001,22 @@
     .device.mode-3d.finish-1 .brand,
     .device.mode-3d.finish-1 .track-title,
     .device.mode-3d.finish-1 .spec-badge {
-      color: #14171a;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.36);
+      color: #14171a !important;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.38);
     }
     .device.mode-3d.finish-1 .spec-badge {
       background: rgba(20, 23, 26, 0.14);
       border-color: rgba(20, 23, 26, 0.30);
     }
     .device.mode-3d.finish-1 .track-artist {
-      color: #7a3210;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.32);
+      color: #7a3210 !important;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.34);
     }
     .device.mode-3d.finish-1 .spec-row,
     .device.mode-3d.finish-1 .time-row,
     .device.mode-3d.finish-1 .bottom-etch {
-      color: #1f242a;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.30);
+      color: #1f242a !important;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.32);
     }
     .device.mode-3d.finish-1 .menu-btn {
       background: #1d2126;
@@ -1131,6 +1161,107 @@
     .drawer-bolt.tr { top: 12px; right: 12px; }
     .drawer-bolt.bl { bottom: 12px; left: 12px; }
     .drawer-bolt.br { bottom: 12px; right: 12px; }
+
+    .front-online-dock {
+      display: none;
+      margin: 0 0 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--chassis-line-soft);
+      background: var(--chassis-recess);
+    }
+
+    .front-online-dock.active {
+      display: block;
+    }
+
+    .front-online-dock iframe {
+      width: 100%;
+      height: 80px;
+      border: 0;
+      display: block;
+    }
+
+    .front-online-dock.is-youtube iframe {
+      height: 152px;
+    }
+
+    .front-online-close {
+      width: 100%;
+      padding: 5px 8px;
+      border: none;
+      border-top: 1px solid var(--chassis-line-soft);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--silver);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .front-online-close:hover {
+      color: var(--brass-hi);
+    }
+
+    .front-online-actions {
+      display: flex;
+      border-top: 1px solid var(--chassis-line-soft);
+      background: rgba(0, 0, 0, 0.38);
+    }
+
+    .front-online-open {
+      flex: 1;
+      padding: 6px 8px;
+      color: var(--brass-hi);
+      text-decoration: none;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-right: 1px solid var(--chassis-line-soft);
+    }
+
+    .front-online-actions .front-online-close {
+      flex: 0.8;
+      border-top: none;
+      background: transparent;
+      font-size: 9px;
+    }
+
+    /* Kompaktan prikaz kada je Onlajn video/plejlista aktivna — bez razvlačenja kartice */
+    .device.is-online .meta,
+    .device.is-online .progress-wrap {
+      display: none;
+    }
+
+    .device.is-online .spec-row {
+      margin-bottom: 8px;
+    }
+
+    .device.is-online .body-plate {
+      padding-top: 12px;
+      padding-bottom: 14px;
+    }
+
+    .device.mode-3d.is-online .body-plate {
+      padding: 8px 4px 10px;
+    }
+
+    .device.is-online .front-online-dock.is-youtube iframe {
+      height: 140px;
+    }
+
+    .device.is-online .ticker-wrap {
+      height: 36px;
+    }
+
+    .device.is-online .ticker-item {
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -1170,6 +1301,14 @@
           <span id="currentTime">0:00</span>
           <span id="sleepCountdown" class="sleep-countdown" hidden></span>
           <span id="duration">0:16</span>
+        </div>
+      </div>
+
+      <div class="front-online-dock" id="frontOnlineDock" aria-label="Onlajn plejer">
+        <iframe id="frontOnlineFrame" title="Onlajn reprodukcija" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <div class="front-online-actions">
+          <a class="front-online-open" id="frontOnlineOpenLink" href="#" target="_blank" rel="noopener noreferrer">Otvori na YouTube / Spotify</a>
+          <button type="button" class="front-online-close" id="frontOnlineCloseBtn">Nazad na listu</button>
         </div>
       </div>
 
@@ -1233,7 +1372,7 @@
           <div class="embed-placeholder" id="embedPlaceholder">
             Nalepi link javne Spotify ili YouTube plejliste.
           </div>
-          <iframe id="embedFrame" title="Onlajn plejlista" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+          <iframe id="embedFrame" title="Onlajn plejlista" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
         </div>
       </div>
 
@@ -1277,19 +1416,19 @@
           </div>
 
           <div class="setting-block">
-            <span class="setting-label">Ekvilajzer</span>
+            <span class="setting-label">Ekvilajzer <button type="button" class="eq-reset-btn" id="eqResetBtn" title="Čist referentni zvuk bez bojenja">Pure (0)</button></span>
             <div class="eq-grid">
               <div class="eq-col">
-                <span>Bas <b id="bassVal">+3</b></span>
-                <input type="range" id="bassSlider" min="-10" max="10" step="1" value="3" aria-label="Bas" />
+                <span>Bas <b id="bassVal">0</b></span>
+                <input type="range" id="bassSlider" min="-10" max="10" step="1" value="0" aria-label="Bas" />
               </div>
               <div class="eq-col">
                 <span>Sred. <b id="midVal">0</b></span>
                 <input type="range" id="midSlider" min="-10" max="10" step="1" value="0" aria-label="Srednji" />
               </div>
               <div class="eq-col">
-                <span>Vis. <b id="trebleVal">+3</b></span>
-                <input type="range" id="trebleSlider" min="-10" max="10" step="1" value="3" aria-label="Visoki" />
+                <span>Vis. <b id="trebleVal">0</b></span>
+                <input type="range" id="trebleSlider" min="-10" max="10" step="1" value="0" aria-label="Visoki" />
               </div>
             </div>
           </div>
@@ -1297,7 +1436,7 @@
       </div>
     </section>
 
-    <audio id="audio" crossorigin="anonymous"></audio>
+    <audio id="audio" crossorigin="anonymous" preload="auto"></audio>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1342,6 +1481,7 @@
     const favFilterBtn = document.getElementById("favFilterBtn");
     const speedBtns = document.querySelectorAll("[data-speed]");
     const sleepBtns = document.querySelectorAll("[data-sleep]");
+    const eqResetBtn = document.getElementById("eqResetBtn");
     const bassSlider = document.getElementById("bassSlider");
     const midSlider = document.getElementById("midSlider");
     const trebleSlider = document.getElementById("trebleSlider");
@@ -1351,6 +1491,10 @@
 
     const prevFinishScrew = document.getElementById("prevFinishScrew");
     const finishScrew = document.getElementById("finishScrew");
+    const frontOnlineDock = document.getElementById("frontOnlineDock");
+    const frontOnlineFrame = document.getElementById("frontOnlineFrame");
+    const frontOnlineCloseBtn = document.getElementById("frontOnlineCloseBtn");
+    const frontOnlineOpenLink = document.getElementById("frontOnlineOpenLink");
     const audio = document.getElementById("audio");
     const toastEl = document.getElementById("toast");
 
@@ -1362,7 +1506,8 @@
         brass: "#c9a64c", brassHi: "#e2c574", brassLo: "#8c6e26",
         latchBorder: "#8a6d25", latchInk: "#14120c",
         playHi: "#f5f7f9", playMid: "#c1c7cf", playLo: "#697079",
-        playBorder: "#9ba3ad", playInk: "#111316"
+        playBorder: "#9ba3ad", playInk: "#111316",
+        pageBg: "radial-gradient(circle at 42% 30%, #4a4f57 0%, #32363c 55%, #202328 100%)"
       },
       {
         name: "Bakar / Titan",
@@ -1479,6 +1624,9 @@
     let activeTab = "playlist";
     let savedTrackId = null;
     let chassisMode = "classic";
+    let onlineMode = null; // null | "youtube" | "spotify"
+    let onlineEmbedUrl = "";
+    let onlineActive = false;
     let isPlaying = false;
     let isShuffle = false;
     let repeatMode = "all";
@@ -1498,6 +1646,7 @@
     let bassFilter = null;
     let midFilter = null;
     let trebleFilter = null;
+    let limiterNode = null;
     let mediaAttached = false;
 
     let demoTimer = null;
@@ -1614,7 +1763,8 @@
           currentIndex: Math.max(0, currentIndex),
           lastEmbedUrl,
           finishIndex,
-          chassisMode
+          chassisMode,
+          onlineActive
         }));
       } catch {
         // Ignore
@@ -1643,6 +1793,7 @@
         if (typeof d.currentTrackId === "string") savedTrackId = d.currentTrackId;
         if (Number.isInteger(d.currentIndex) && d.currentIndex >= 0) currentIndex = d.currentIndex;
         if (d.chassisMode === "classic" || d.chassisMode === "3d") chassisMode = d.chassisMode;
+        if (typeof d.onlineActive === "boolean") onlineActive = d.onlineActive;
         if (Number.isInteger(d.finishIndex) && d.finishIndex >= 0 && d.finishIndex < FINISHES.length) {
           finishIndex = d.finishIndex;
         }
@@ -1664,25 +1815,47 @@
       [bassSlider, midSlider, trebleSlider].forEach(updateSliderFill);
     }
 
+    function applyPlaybackRate() {
+      audio.playbackRate = playbackSpeed;
+      if ("preservesPitch" in audio) audio.preservesPitch = true;
+      if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
+      if ("mozPreservesPitch" in audio) audio.mozPreservesPitch = true;
+    }
+
     function ensureAudio() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AC();
+        try {
+          audioCtx = new AC({ latencyHint: "playback" });
+        } catch (e) {
+          audioCtx = new AC();
+        }
         bassFilter = audioCtx.createBiquadFilter();
         bassFilter.type = "lowshelf";
         bassFilter.frequency.value = 200;
         midFilter = audioCtx.createBiquadFilter();
         midFilter.type = "peaking";
         midFilter.frequency.value = 1200;
+        midFilter.Q.value = 1.0;
         trebleFilter = audioCtx.createBiquadFilter();
         trebleFilter.type = "highshelf";
         trebleFilter.frequency.value = 3800;
+
+        // Transparent anti-clipping limiter so EQ boosts never distort
+        limiterNode = audioCtx.createDynamicsCompressor();
+        limiterNode.threshold.value = -1.5;
+        limiterNode.knee.value = 6;
+        limiterNode.ratio.value = 12;
+        limiterNode.attack.value = 0.003;
+        limiterNode.release.value = 0.15;
+
         masterGain = audioCtx.createGain();
         masterGain.gain.value = parseFloat(volumeBar.value);
 
         bassFilter.connect(midFilter);
         midFilter.connect(trebleFilter);
-        trebleFilter.connect(masterGain);
+        trebleFilter.connect(limiterNode);
+        limiterNode.connect(masterGain);
         masterGain.connect(audioCtx.destination);
         updateEqUI();
       }
@@ -1695,6 +1868,7 @@
         const src = audioCtx.createMediaElementSource(audio);
         src.connect(bassFilter);
         mediaAttached = true;
+        audio.volume = 1;
       } catch {
         // Fallback
       }
@@ -1771,6 +1945,13 @@
 
     function loadTrack(idx, autoPlay = false) {
       if (!playlist.length) return;
+      if (onlineMode) {
+        if (onlineMode === "youtube") ytCommand("pauseVideo");
+        onlineMode = null; onlineEmbedUrl = ""; onlineActive = false;
+        frontOnlineDock.classList.remove("active", "is-youtube");
+        document.querySelector(".device").classList.remove("is-online");
+        frontOnlineFrame.src = "";
+      }
       currentIndex = (idx + playlist.length) % playlist.length;
       const track = playlist[currentIndex];
       savedTrackId = track.id;
@@ -1792,7 +1973,7 @@
 
       if (track.type === "local") {
         audio.src = track.url;
-        audio.playbackRate = playbackSpeed;
+        applyPlaybackRate();
         audio.load();
       } else {
         audio.removeAttribute("src");
@@ -1805,6 +1986,16 @@
     }
 
     function playCurrent() {
+      if (onlineMode === "youtube") {
+        ytCommand("playVideo");
+        isPlaying = true;
+        updateUI();
+        return;
+      }
+      if (onlineMode === "spotify") {
+        showToast("Pritisni Play u Spotify traci");
+        return;
+      }
       const track = playlist[currentIndex];
       if (!track) return;
       if (track.type === "demo") {
@@ -1812,7 +2003,7 @@
       } else {
         ensureAudio();
         attachAudio();
-        audio.playbackRate = playbackSpeed;
+        applyPlaybackRate();
         audio.play().then(() => {
           isPlaying = true;
           updateUI();
@@ -1824,6 +2015,17 @@
     }
 
     function pauseCurrent() {
+      if (onlineMode === "youtube") {
+        ytCommand("pauseVideo");
+        isPlaying = false;
+        updateUI();
+        return;
+      }
+      if (onlineMode === "spotify") {
+        isPlaying = false;
+        updateUI();
+        return;
+      }
       const track = playlist[currentIndex];
       if (track && track.type === "demo") stopDemo();
       else audio.pause();
@@ -1973,27 +2175,107 @@
       });
     }
 
-    function toEmbedUrl(raw) {
+    function parseOnlineLink(raw) {
       let url;
       try { url = new URL(raw.trim()); } catch { return null; }
       const host = url.hostname.replace(/^www\./, "");
+      if (/\.(mp3|wav|ogg|m4a|flac|aac)(\?|$)/i.test(url.pathname + url.search)) {
+        const fname = decodeURIComponent(url.pathname.split("/").pop() || "Onlajn audio").replace(/\.[^/.]+$/, "");
+        return { kind: "audio", embedUrl: url.href, title: fname || "Onlajn Audio", artist: host };
+      }
       if (host === "open.spotify.com") {
         const p = url.pathname.replace(/^\/intl-[a-z]+\//, "/");
         if (/^\/(track|album|playlist|episode|show|artist)\/[a-zA-Z0-9]+/.test(p)) {
-          return `https://open.spotify.com/embed${p}?utm_source=generator&theme=0`;
+          return {
+            kind: "spotify",
+            embedUrl: `https://open.spotify.com/embed${p}?utm_source=generator&theme=0`,
+            title: "Spotify Onlajn",
+            artist: "Spotify"
+          };
         }
       }
       if (host === "youtube.com" || host === "m.youtube.com" || host === "music.youtube.com") {
         const list = url.searchParams.get("list");
         const v = url.searchParams.get("v");
-        if (list && !v) return `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(list)}`;
-        if (v) return list ? `https://www.youtube.com/embed/${encodeURIComponent(v)}?list=${encodeURIComponent(list)}` : `https://www.youtube.com/embed/${encodeURIComponent(v)}`;
+        if (list && !v) {
+          return {
+            kind: "youtube",
+            embedUrl: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(list)}&enablejsapi=1&playsinline=1&rel=0`,
+            title: "YouTube Plejlista",
+            artist: "YouTube"
+          };
+        }
+        if (v) {
+          const base = list
+            ? `https://www.youtube.com/embed/${encodeURIComponent(v)}?list=${encodeURIComponent(list)}&enablejsapi=1&playsinline=1&rel=0`
+            : `https://www.youtube.com/embed/${encodeURIComponent(v)}?enablejsapi=1&playsinline=1&rel=0`;
+          return { kind: "youtube", embedUrl: base, title: list ? "YouTube Plejlista" : "YouTube Video", artist: "YouTube" };
+        }
       }
       if (host === "youtu.be") {
         const vid = url.pathname.slice(1).split("/")[0];
-        if (vid) return `https://www.youtube.com/embed/${encodeURIComponent(vid)}`;
+        if (vid) {
+          return {
+            kind: "youtube",
+            embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(vid)}?enablejsapi=1&playsinline=1&rel=0`,
+            title: "YouTube Video",
+            artist: "YouTube"
+          };
+        }
       }
       return null;
+    }
+
+    function toEmbedUrl(raw) {
+      const p = parseOnlineLink(raw);
+      return p ? p.embedUrl : null;
+    }
+
+    function ytCommand(func) {
+      try {
+        frontOnlineFrame.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*");
+      } catch {}
+    }
+
+    function activateOnlineOnFront(parsed, autoCloseDrawer = true, autoStart = false) {
+      if (isPlaying) pauseCurrent();
+      onlineMode = parsed.kind;
+      onlineEmbedUrl = parsed.embedUrl;
+      onlineActive = true;
+      frontOnlineDock.classList.add("active");
+      document.querySelector(".device").classList.add("is-online");
+      frontOnlineDock.classList.toggle("is-youtube", parsed.kind === "youtube");
+      const ytOrigin = (parsed.kind === "youtube" && location.origin && location.origin.startsWith("http")) ? `&origin=${encodeURIComponent(location.origin)}` : "";
+      frontOnlineFrame.src = parsed.embedUrl + ytOrigin + (autoStart && parsed.kind === "youtube" ? "&autoplay=1" : "");
+      if (frontOnlineOpenLink) {
+        frontOnlineOpenLink.href = lastEmbedUrl || parsed.embedUrl;
+        frontOnlineOpenLink.textContent = parsed.kind === "youtube" ? "Otvori na YouTube" : "Otvori na Spotify";
+      }
+      trackCode.textContent = parsed.kind === "youtube" ? "ONLINE // YT" : "ONLINE // SP";
+      trackTitle.textContent = parsed.title;
+      trackArtist.textContent = parsed.artist;
+      updateTicker({ artist: `${parsed.artist.toUpperCase()} • ONLAJN` });
+      durationEl.textContent = "LIVE";
+      currentTimeEl.textContent = "—";
+      progressBar.value = 0;
+      updateSliderFill(progressBar);
+      isPlaying = autoStart && parsed.kind === "youtube";
+      updateUI();
+      saveSettings();
+      if (autoCloseDrawer) drawer.classList.remove("open");
+    }
+
+    function exitOnlineMode(reloadLocal = true) {
+      if (!onlineMode) return;
+      if (onlineMode === "youtube") ytCommand("pauseVideo");
+      onlineMode = null;
+      onlineEmbedUrl = "";
+      onlineActive = false;
+      frontOnlineDock.classList.remove("active", "is-youtube");
+      document.querySelector(".device").classList.remove("is-online");
+      frontOnlineFrame.src = "";
+      saveSettings();
+      if (reloadLocal) loadTrack(currentIndex, false);
     }
 
     function startSleep(min) {
@@ -2038,8 +2320,16 @@
     });
 
     playBtn.addEventListener("click", togglePlay);
-    prevBtn.addEventListener("click", () => loadTrack(currentIndex - 1, true));
-    nextBtn.addEventListener("click", () => loadTrack(nextIndex(), true));
+    prevBtn.addEventListener("click", () => {
+      if (onlineMode === "youtube") { ytCommand("previousVideo"); return; }
+      if (onlineMode === "spotify") { showToast("Menjaj numeru u Spotify traci"); return; }
+      loadTrack(currentIndex - 1, true);
+    });
+    nextBtn.addEventListener("click", () => {
+      if (onlineMode === "youtube") { ytCommand("nextVideo"); return; }
+      if (onlineMode === "spotify") { showToast("Menjaj numeru u Spotify traci"); return; }
+      loadTrack(nextIndex(), true);
+    });
 
     progressBar.addEventListener("input", () => {
       const pct = parseFloat(progressBar.value) / 100;
@@ -2092,15 +2382,34 @@
       showToast(files.length === 1 ? "Pesma dodata" : `Dodato ${files.length} pesama`);
     });
 
+    frontOnlineCloseBtn.addEventListener("click", () => exitOnlineMode(true));
+
     embedLoadBtn.addEventListener("click", () => {
-      const url = toEmbedUrl(embedInput.value);
-      if (!url) { showToast("Unesi ispravan link"); return; }
-      if (isPlaying) pauseCurrent();
+      const parsed = parseOnlineLink(embedInput.value);
+      if (!parsed) { showToast("Unesi ispravan link"); return; }
       lastEmbedUrl = embedInput.value.trim();
-      saveSettings();
-      embedFrame.src = url;
+      if (parsed.kind === "audio") {
+        const id = `online-${Date.now()}`;
+        playlist.push({
+          id,
+          type: "local",
+          title: parsed.title,
+          artist: parsed.artist,
+          duration: 0,
+          url: parsed.embedUrl
+        });
+        saveSettings();
+        renderPlaylist();
+        loadTrack(playlist.length - 1, true);
+        drawer.classList.remove("open");
+        showToast("Onlajn strim spreman");
+        return;
+      }
+      embedFrame.src = parsed.embedUrl;
       embedFrame.style.display = "block";
       embedPlaceholder.style.display = "none";
+      activateOnlineOnFront(parsed, true, true);
+      showToast(parsed.kind === "youtube" ? "YouTube povezan na Play" : "Spotify ubačen na plejer");
     });
 
     volumeBar.addEventListener("input", () => {
@@ -2123,7 +2432,7 @@
     speedBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         playbackSpeed = parseFloat(btn.dataset.speed);
-        audio.playbackRate = playbackSpeed;
+        applyPlaybackRate();
         updateUI();
         saveSettings();
         if (isPlaying && playlist[currentIndex].type === "demo") startDemo(playlist[currentIndex]);
@@ -2137,6 +2446,17 @@
     [bassSlider, midSlider, trebleSlider].forEach((sl) => {
       sl.addEventListener("input", () => { updateEqUI(); saveSettings(); });
     });
+
+    if (eqResetBtn) {
+      eqResetBtn.addEventListener("click", () => {
+        bassSlider.value = "0";
+        midSlider.value = "0";
+        trebleSlider.value = "0";
+        updateEqUI();
+        saveSettings();
+        showToast("Pure Audio (0 / 0 / 0)");
+      });
+    }
 
     audio.addEventListener("loadedmetadata", () => {
       const track = playlist[currentIndex];
@@ -2251,8 +2571,8 @@
         root.style.setProperty("--etch-color", "#aeb6c0");
         deviceEl.style.boxShadow = "";
       }
-      document.body.style.background = (is3d && finishIndex === 0) ? "radial-gradient(circle at 42% 30%, #2a2d31 0%, #1c1e21 55%, #121416 100%)" : (f.pageBg || "");
-      root.style.setProperty("--toast-color", (!is3d && finishIndex === 0) ? "#22262b" : f.brassHi);
+      document.body.style.background = f.pageBg || "";
+      root.style.setProperty("--toast-color", f.brassHi);
       updateSliderFill(progressBar);
       updateSliderFill(volumeBar);
       [bassSlider, midSlider, trebleSlider].forEach(updateSliderFill);
@@ -2273,7 +2593,7 @@
 
     loadSettings();
     audio.volume = parseFloat(volumeBar.value);
-    audio.playbackRate = playbackSpeed;
+    applyPlaybackRate();
     applyFinish(finishIndex, false);
     applyTab(activeTab);
     updateEqUI();
@@ -2302,7 +2622,22 @@
         : Math.min(Math.max(0, currentIndex), Math.max(0, playlist.length - 1));
       renderPlaylist();
       loadTrack(initialIdx, false);
+      if (onlineActive && lastEmbedUrl) {
+        const parsed = parseOnlineLink(lastEmbedUrl);
+        if (parsed && (parsed.kind === "youtube" || parsed.kind === "spotify")) {
+          embedFrame.src = parsed.embedUrl;
+          embedFrame.style.display = "block";
+          embedPlaceholder.style.display = "none";
+          activateOnlineOnFront(parsed, false, false);
+        }
+      }
     })();
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
