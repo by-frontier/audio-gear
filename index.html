@@ -590,31 +590,76 @@
       margin-bottom: 0;
     }
 
-    .add-btns-row {
+    .add-toggle-btn {
+      width: 100%;
       display: flex;
-      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
       margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.30);
+      color: rgba(244, 245, 246, 0.90);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
-    .file-btn {
-      flex: 1;
+    .add-toggle-btn.active {
+      background: var(--strap-slot-bg);
+      border-color: var(--brass);
+      color: var(--brass-hi);
+    }
+
+    .add-menu-panel {
+      display: none;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(13, 15, 17, 0.72);
+    }
+
+    .add-menu-panel.open {
+      display: grid;
+    }
+
+    .add-opt-btn {
       min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 10px;
-      border-radius: 8px;
-      border: 1px dashed rgba(201, 166, 76, 0.55);
-      background: rgba(201, 166, 76, 0.08);
-      color: var(--brass-hi);
+      height: 34px;
+      padding: 0 6px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(244, 245, 246, 0.90);
       font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
       cursor: pointer;
       text-align: center;
       white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .add-opt-btn:hover,
+    .add-opt-btn:active {
+      border-color: var(--brass);
+      background: rgba(201, 166, 76, 0.14);
+      color: var(--brass-hi);
     }
 
     .del-mode-box {
@@ -633,8 +678,171 @@
       box-shadow: inset 0 0 0 2px rgba(235, 95, 95, 0.25);
     }
 
-    .playlist:not(.show-delete) .rm-btn {
+    .folder-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .folder-chip {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(13, 15, 17, 0.65);
+      color: var(--silver);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .folder-chip-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .folder-chip.active {
+      border-color: var(--brass);
+      background: rgba(201, 166, 76, 0.16);
+      color: var(--brass-hi);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .folder-chip.add-chip {
+      border-style: dashed;
+      border-color: rgba(201, 166, 76, 0.55);
+      background: rgba(201, 166, 76, 0.06);
+      color: var(--brass-hi);
+    }
+
+    .folder-chip-x {
+      display: none;
+      flex-shrink: 0;
+      margin-left: 2px;
+      font-size: 13px;
+      line-height: 1;
+      color: #ff8e8e;
+    }
+
+    .folder-bar.show-delete .folder-chip-x {
+      display: inline;
+    }
+
+    .folder-inline-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(201, 166, 76, 0.4);
+      background: #0d0f11;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .folder-inline-box.open { display: flex; }
+
+    .folder-inline-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .folder-inline-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #16191d;
+      color: var(--white);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .folder-inline-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid var(--latch-border);
+      background: linear-gradient(180deg, var(--brass-hi), var(--brass));
+      color: var(--latch-ink);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .folder-inline-cancel {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--silver);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .folder-move-chips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .playlist:not(.show-delete) .rm-btn,
+    .playlist:not(.show-delete) .folder-move-btn {
       display: none !important;
+    }
+
+    .drawer-resize-handle {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      margin: 4px -6px -10px;
+      cursor: ns-resize;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .drawer-resize-handle span {
+      width: 44px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      transition: background 0.15s ease, width 0.15s ease;
+    }
+
+    .drawer-resize-handle:hover span,
+    .drawer-resize-handle.dragging span {
+      background: var(--brass-hi);
+      width: 58px;
     }
 
     #fileInput {
@@ -1523,13 +1731,25 @@
           <input type="search" class="search-input" id="searchInput" placeholder="Pretraži pesme..." aria-label="Pretraži pesme" />
           <button type="button" class="del-mode-box" id="delModeBtn" aria-label="Prikaži ili sakrij dugmad za brisanje" aria-pressed="false" title="Uključi/isključi brisanje pesama"></button>
         </div>
-        <div class="add-btns-row">
-          <label class="file-btn" for="fileInput">+ Dodaj pesme</label>
-          <label class="file-btn" for="folderInput">+ Ceo folder</label>
+        <button type="button" class="add-toggle-btn" id="addMenuBtn" aria-expanded="false" aria-controls="addMenuPanel">+ Dodaj</button>
+        <div class="add-menu-panel" id="addMenuPanel" role="group" aria-label="Opcije dodavanja">
+          <label class="add-opt-btn" for="fileInput">Pesme</label>
+          <label class="add-opt-btn" for="folderInput">Ceo folder</label>
+          <button type="button" class="add-opt-btn" id="addNewFolderBtn">Novi folder</button>
         </div>
         <input type="file" id="fileInput" accept=".mp3,.wav,.ogg,.m4a,.flac,.aac,.opus,audio/*" multiple />
         <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+        <div class="folder-bar" id="folderBar" aria-label="Folderi"></div>
+        <div class="folder-inline-box" id="folderInlineBox">
+          <div class="folder-move-chips" id="folderMoveChips" hidden></div>
+          <div class="folder-inline-row">
+            <input type="text" class="folder-inline-input" id="folderNameInput" placeholder="Naziv foldera..." aria-label="Naziv foldera" />
+            <button type="button" class="folder-inline-btn" id="folderSaveBtn">Sačuvaj</button>
+            <button type="button" class="folder-inline-cancel" id="folderCancelBtn">×</button>
+          </div>
+        </div>
         <ul class="playlist" id="playlist"></ul>
+        <div class="drawer-resize-handle" id="drawerResizeHandle" role="separator" aria-label="Razvuci listu nadole" title="Prevuci nadole za veću listu"><span></span></div>
       </div>
 
       <div class="drawer-section" id="sec-online">
@@ -1640,16 +1860,213 @@
     const searchInput = document.getElementById("searchInput");
     const fileInput = document.getElementById("fileInput");
     const playlistEl = document.getElementById("playlist");
+    const folderBarEl = document.getElementById("folderBar");
+    const addMenuBtn = document.getElementById("addMenuBtn");
+    const addMenuPanel = document.getElementById("addMenuPanel");
+    const addNewFolderBtn = document.getElementById("addNewFolderBtn");
+    function setAddMenuOpen(open) {
+      const isOpen = !!open;
+      if (addMenuPanel) addMenuPanel.classList.toggle("open", isOpen);
+      if (addMenuBtn) {
+        addMenuBtn.classList.toggle("active", isOpen);
+        addMenuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      }
+    }
+    if (addMenuBtn) {
+      addMenuBtn.addEventListener("click", () => {
+        const nextOpen = !(addMenuPanel && addMenuPanel.classList.contains("open"));
+        setAddMenuOpen(nextOpen);
+      });
+    }
+    if (addMenuPanel) {
+      addMenuPanel.querySelectorAll("label.add-opt-btn").forEach((lbl) => {
+        lbl.addEventListener("click", () => setAddMenuOpen(false));
+      });
+    }
+    if (addNewFolderBtn) {
+      addNewFolderBtn.addEventListener("click", () => {
+        setAddMenuOpen(false);
+        openFolderBox(null);
+      });
+    }
     const delModeBtn = document.getElementById("delModeBtn");
+    let folders = [];
+    let activeFolder = "";
     let showDeleteMode = false;
     function setDeleteMode(on) {
       showDeleteMode = !!on;
       if (playlistEl) playlistEl.classList.toggle("show-delete", showDeleteMode);
+      if (folderBarEl) folderBarEl.classList.toggle("show-delete", showDeleteMode);
       if (delModeBtn) {
         delModeBtn.classList.toggle("active", showDeleteMode);
         delModeBtn.setAttribute("aria-pressed", showDeleteMode ? "true" : "false");
       }
     }
+
+    function ensureFolder(name) {
+      const clean = (name || "").trim();
+      if (!clean) return "";
+      if (!folders.includes(clean)) {
+        folders.push(clean);
+      }
+      return clean;
+    }
+
+    function renderFolderBar() {
+      if (!folderBarEl) return;
+      folderBarEl.innerHTML = "";
+      if (folders.length === 0) {
+        folderBarEl.style.display = "none";
+        return;
+      }
+      folderBarEl.style.display = "grid";
+
+      const allChip = document.createElement("button");
+      allChip.type = "button";
+      allChip.className = "folder-chip" + (activeFolder === "" ? " active" : "");
+      allChip.textContent = "Sve";
+      allChip.addEventListener("click", () => {
+        activeFolder = "";
+        saveSettings();
+        renderFolderBar();
+        renderPlaylist();
+      });
+      folderBarEl.appendChild(allChip);
+
+      folders.forEach((fname, idx) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "folder-chip" + (activeFolder === fname ? " active" : "");
+        const lbl = document.createElement("span"); lbl.className = "folder-chip-label"; lbl.textContent = fname; chip.appendChild(lbl);
+
+        const x = document.createElement("span");
+        x.className = "folder-chip-x";
+        x.textContent = "×";
+        x.title = "Ukloni folder (pesme ostaju)";
+        x.addEventListener("click", (e) => {
+          e.stopPropagation();
+          folders = folders.filter((f) => f !== fname);
+          if (activeFolder === fname) activeFolder = "";
+          playlist.forEach((t) => {
+            if (t.folder === fname) {
+              t.folder = "";
+              if (t._idbRec) {
+                t._idbRec.folder = "";
+                idbPutTrack(t._idbRec);
+              }
+            }
+          });
+          saveSettings();
+          renderFolderBar();
+          renderPlaylist();
+          showToast("Folder uklonjen");
+        });
+        chip.appendChild(x);
+
+        chip.addEventListener("click", () => {
+          activeFolder = fname;
+          saveSettings();
+          renderFolderBar();
+          renderPlaylist();
+        });
+        const totalChips = folders.length + 1;
+        if (totalChips % 2 === 1 && idx === folders.length - 1) {
+          chip.style.gridColumn = "1 / -1";
+        }
+        folderBarEl.appendChild(chip);
+      });
+    }
+
+    const folderInlineBox = document.getElementById("folderInlineBox");
+    const folderMoveChips = document.getElementById("folderMoveChips");
+    const folderNameInput = document.getElementById("folderNameInput");
+    const folderSaveBtn = document.getElementById("folderSaveBtn");
+    const folderCancelBtn = document.getElementById("folderCancelBtn");
+    let movingTrackRef = null;
+
+    function assignTrackFolder(track, folderName) {
+      track.folder = folderName;
+      if (track._idbRec) {
+        track._idbRec.folder = folderName;
+        idbPutTrack(track._idbRec);
+      }
+      saveSettings();
+      renderFolderBar();
+      renderPlaylist();
+      showToast(folderName ? `Premešteno u: ${folderName}` : "Vraćeno u Sve");
+    }
+
+    function closeFolderBox() {
+      movingTrackRef = null;
+      if (folderInlineBox) folderInlineBox.classList.remove("open");
+      if (folderNameInput) folderNameInput.value = "";
+      if (folderMoveChips) { folderMoveChips.hidden = true; folderMoveChips.innerHTML = ""; }
+    }
+
+    function openFolderBox(track) {
+      if (typeof setAddMenuOpen === "function") setAddMenuOpen(false);
+      movingTrackRef = track || null;
+      if (!folderInlineBox) return;
+      folderInlineBox.classList.add("open");
+      if (folderNameInput) {
+        folderNameInput.value = "";
+        folderNameInput.placeholder = movingTrackRef ? "Ili upiši novi folder..." : "Naziv novog foldera...";
+      }
+      if (folderMoveChips) {
+        folderMoveChips.innerHTML = "";
+        if (movingTrackRef) {
+          folderMoveChips.hidden = false;
+          const allBtn = document.createElement("button");
+          allBtn.type = "button";
+          allBtn.className = "folder-chip" + (!movingTrackRef.folder ? " active" : "");
+          allBtn.textContent = "Sve";
+          allBtn.addEventListener("click", () => {
+            assignTrackFolder(movingTrackRef, "");
+            closeFolderBox();
+          });
+          folderMoveChips.appendChild(allBtn);
+          folders.forEach((fn) => {
+            const c = document.createElement("button");
+            c.type = "button";
+            c.className = "folder-chip" + (movingTrackRef.folder === fn ? " active" : "");
+            c.textContent = fn;
+            c.addEventListener("click", () => {
+              assignTrackFolder(movingTrackRef, fn);
+              closeFolderBox();
+            });
+            folderMoveChips.appendChild(c);
+          });
+        } else {
+          folderMoveChips.hidden = true;
+        }
+      }
+      if (folderNameInput) setTimeout(() => folderNameInput.focus(), 40);
+    }
+
+    if (folderSaveBtn) {
+      folderSaveBtn.addEventListener("click", () => {
+        const val = (folderNameInput ? folderNameInput.value : "").trim();
+        if (!val) return;
+        const f = ensureFolder(val);
+        if (movingTrackRef) {
+          assignTrackFolder(movingTrackRef, f);
+        } else {
+          activeFolder = f;
+          saveSettings();
+          renderFolderBar();
+          renderPlaylist();
+          showToast(`Folder: ${f}`);
+        }
+        closeFolderBox();
+      });
+    }
+    if (folderNameInput) {
+      folderNameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && folderSaveBtn) folderSaveBtn.click();
+        if (e.key === "Escape") closeFolderBox();
+      });
+    }
+    if (folderCancelBtn) folderCancelBtn.addEventListener("click", closeFolderBox);
 
     const embedInput = document.getElementById("embedInput");
     const embedLoadBtn = document.getElementById("embedLoadBtn");
@@ -1938,6 +2355,8 @@
           mid: parseFloat(midSlider.value),
           treble: parseFloat(trebleSlider.value),
           favorites: Array.from(favoriteIds),
+          folders,
+          activeFolder,
           onlyFavorites,
           activeTab,
           currentTrackId: playlist[currentIndex] ? playlist[currentIndex].id : savedTrackId,
@@ -1962,6 +2381,8 @@
         if (["off", "all", "one"].includes(d.repeat)) repeatMode = d.repeat;
         if ([0.75, 1, 1.25, 1.5].includes(d.speed)) playbackSpeed = d.speed;
         if (Array.isArray(d.favorites)) favoriteIds = new Set(d.favorites);
+        if (Array.isArray(d.folders)) folders = d.folders.filter((f) => typeof f === "string" && f.trim());
+        if (typeof d.activeFolder === "string") activeFolder = folders.includes(d.activeFolder) ? d.activeFolder : "";
         if (Number.isFinite(d.bass)) bassSlider.value = d.bass;
         if (Number.isFinite(d.mid)) midSlider.value = d.mid;
         if (Number.isFinite(d.treble)) trebleSlider.value = d.treble;
@@ -2471,6 +2892,7 @@
       const items = playlist
         .map((track, idx) => ({ track, idx }))
         .filter(({ track }) => {
+          if (activeFolder && (track.folder || "") !== activeFolder) return false;
           if (onlyFavorites && !favoriteIds.has(track.id)) return false;
           if (!q) return true;
           return track.title.toLowerCase().includes(q) || track.artist.toLowerCase().includes(q);
@@ -2548,8 +2970,19 @@
           li.appendChild(th);
         }
         li.appendChild(info);
+        const mv = document.createElement("button");
+        mv.type = "button";
+        mv.className = "mini-icon-btn folder-move-btn";
+        mv.textContent = "≡";
+        mv.title = "Premesti u folder";
+        mv.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openFolderBox(track);
+        });
+
         li.appendChild(dur);
         li.appendChild(fav);
+        li.appendChild(mv);
         li.appendChild(rm);
 
         li.addEventListener("click", () => {
@@ -2713,7 +3146,51 @@
     }
 
     openDrawerBtn.addEventListener("click", () => drawer.classList.add("open"));
-    closeDrawerBtn.addEventListener("click", () => { setDeleteMode(false); drawer.classList.remove("open"); });
+    const drawerResizeHandle = document.getElementById("drawerResizeHandle");
+    const mainDeviceEl = document.querySelector(".device");
+    let drawerBaseHeight = 0;
+
+    function resetDrawerHeight() {
+      if (mainDeviceEl) mainDeviceEl.style.minHeight = "";
+      drawerBaseHeight = 0;
+    }
+
+    if (drawerResizeHandle && mainDeviceEl) {
+      let dragging = false;
+      let startY = 0;
+      let startH = 0;
+
+      drawerResizeHandle.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        startY = e.clientY;
+        const rect = mainDeviceEl.getBoundingClientRect();
+        if (!drawerBaseHeight) drawerBaseHeight = rect.height;
+        startH = rect.height;
+        drawerResizeHandle.classList.add("dragging");
+        try { drawerResizeHandle.setPointerCapture(e.pointerId); } catch {}
+        e.preventDefault();
+      });
+
+      drawerResizeHandle.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dy = e.clientY - startY;
+        const maxH = Math.max(drawerBaseHeight, Math.min(window.innerHeight - 28, drawerBaseHeight + 360));
+        const nextH = Math.max(drawerBaseHeight, Math.min(maxH, startH + dy));
+        mainDeviceEl.style.minHeight = `${Math.round(nextH)}px`;
+      });
+
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        drawerResizeHandle.classList.remove("dragging");
+      };
+      drawerResizeHandle.addEventListener("pointerup", endDrag);
+      drawerResizeHandle.addEventListener("pointercancel", endDrag);
+      drawerResizeHandle.addEventListener("dblclick", resetDrawerHeight);
+    }
+
+    closeDrawerBtn.addEventListener("click", () => { setDeleteMode(false);
+      if (typeof setAddMenuOpen === "function") setAddMenuOpen(false); resetDrawerHeight(); drawer.classList.remove("open"); });
     if (delModeBtn) delModeBtn.addEventListener("click", () => setDeleteMode(!showDeleteMode));
 
     function applyTab(tabName) {
@@ -2774,15 +3251,21 @@
       files.forEach((file) => {
         const url = URL.createObjectURL(file);
         const id = `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${nextLocalId++}`;
+        let targetFolder = activeFolder;
+        if (file.webkitRelativePath && file.webkitRelativePath.includes("/")) {
+          targetFolder = ensureFolder(file.webkitRelativePath.split("/")[0]);
+        }
+        const record = { id, title: file.name.replace(/\.[^/.]+$/, ""), artist: "Audio Gear", duration: 0, blob: file, addedAt: Date.now(), cover: null, coverChecked: false, folder: targetFolder };
         const item = {
           id,
           type: "local",
-          title: file.name.replace(/\.[^/.]+$/, ""),
+          title: record.title,
           artist: "Audio Gear",
           duration: 0,
+          folder: targetFolder,
+          _idbRec: record,
           url
         };
-        const record = { id, title: item.title, artist: item.artist, duration: 0, blob: file, addedAt: Date.now(), cover: null, coverChecked: false };
         idbPutTrack(record);
         extractId3Cover(file).then((coverUrl) => {
           record.cover = coverUrl || null;
@@ -2802,6 +3285,7 @@
         });
         playlist.push(item);
       });
+      renderFolderBar();
       loadTrack(firstNew, true);
       drawer.classList.remove("open");
       showToast(files.length === 1 ? "Pesma dodata" : `Dodato ${files.length} pesama`);
@@ -3040,6 +3524,7 @@
     applyPlaybackRate();
     applyFinish(finishIndex, false);
     applyTab(activeTab);
+    renderFolderBar();
     updateEqUI();
     window.addEventListener("pagehide", saveSettings);
     window.addEventListener("beforeunload", saveSettings);
@@ -3058,8 +3543,11 @@
             artist: (rec.artist && rec.artist !== "Moj Fajl") ? rec.artist : "Audio Gear",
             duration: Number.isFinite(rec.duration) ? rec.duration : 0,
             cover: rec.cover || null,
+            folder: typeof rec.folder === "string" ? rec.folder : "",
+            _idbRec: rec,
             url
           };
+          if (item.folder) ensureFolder(item.folder);
           playlist.push(item);
           if (!rec.coverChecked && rec.blob) {
             extractId3Cover(rec.blob).then((coverUrl) => {
