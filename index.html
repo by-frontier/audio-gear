@@ -3034,7 +3034,8 @@
           audio.play().then(() => {
             isPlaying = true;
             updateUI();
-            syncMediaPositionState();
+            registerMediaSessionHandlers();
+            syncMediaPositionState(true);
           }).catch(() => {
             isPlaying = false;
             updateUI();
@@ -3201,16 +3202,15 @@
           ? audio.duration
           : (curTrack && Number.isFinite(curTrack.duration) && curTrack.duration > 0 ? curTrack.duration : 0);
         if (!dur) return;
-        const target = Math.max(0, Math.min(dur, details.seekTime));
+        let maxSeek = dur;
         try {
-          if (details.fastSeek && typeof audio.fastSeek === "function") {
-            audio.fastSeek(target);
-          } else {
-            audio.currentTime = target;
+          if (audio.seekable && audio.seekable.length > 0) {
+            const sEnd = audio.seekable.end(audio.seekable.length - 1);
+            if (Number.isFinite(sEnd) && sEnd > 0) maxSeek = Math.min(dur, sEnd);
           }
-        } catch {
-          try { audio.currentTime = target; } catch {}
-        }
+        } catch {}
+        const target = Math.max(0, Math.min(maxSeek, details.seekTime));
+        try { audio.currentTime = target; } catch {}
         currentTimeEl.textContent = formatTime(target);
         progressBar.value = (target / dur) * 100;
         updateSliderFill(progressBar);
