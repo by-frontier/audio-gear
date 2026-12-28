@@ -27,4 +27,4 @@
    - **Android (Chrome)**: meni (`⋮`) → **Instaliraj aplikaciju** *(ili **Dodaj na početni ekran**)*
    - **iPhone (Safari)**: **Share** → **Add to Home Screen**
 
-Ažuriranje: zameni fajlove na GitHub-u — nova verzija se automatski učitava (`sw.js` keš: `audio-gear-pwa-v12`).
+Ažuriranje: zameni fajlove na GitHub-u — nova verzija se automatski učitava (`sw.js` keš: `audio-gear-pwa-v13`).
