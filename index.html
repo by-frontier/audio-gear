@@ -207,7 +207,7 @@
     .ticker-track {
       display: flex;
       width: max-content;
-      animation: marquee 34s linear infinite;
+      animation: marquee 65s linear infinite;
       animation-play-state: paused;
     }
 
@@ -966,6 +966,42 @@
     }
 
     /* Nevidljive klikabilne zone tačno preko donjih pravih 3D imbusa (levo = 2D/3D, desno = sledeći finiš) */
+    *,
+    *::before,
+    *::after {
+      -webkit-tap-highlight-color: transparent !important;
+    }
+
+    button,
+    [role="button"],
+    a,
+    .screw-btn,
+    .play-btn,
+    .latch-btn,
+    .tab-btn,
+    .chip,
+    .drawer-close,
+    .eq-reset-btn,
+    .embed-load,
+    .embed-clear,
+    .front-online-close,
+    .front-online-open {
+      -webkit-tap-highlight-color: transparent !important;
+      outline: none !important;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    button:focus,
+    button:focus-visible,
+    [role="button"]:focus,
+    [role="button"]:focus-visible,
+    a:focus,
+    a:focus-visible {
+      outline: none !important;
+    }
+
     .device.mode-3d #openDrawerBtn,
     .device.mode-3d #prevFinishScrew,
     .device.mode-3d #finishScrew {
@@ -977,6 +1013,11 @@
       background: transparent;
       box-shadow: none;
       border: none;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
       cursor: pointer;
       z-index: 12;
       padding: 0;
@@ -1291,6 +1332,20 @@
 
     .device.is-online .ticker-item {
       font-size: 13px;
+    }
+
+    .device.mode-3d #openDrawerBtn:focus,
+    .device.mode-3d #openDrawerBtn:focus-visible,
+    .device.mode-3d #openDrawerBtn:active,
+    .device.mode-3d #prevFinishScrew:focus,
+    .device.mode-3d #prevFinishScrew:focus-visible,
+    .device.mode-3d #prevFinishScrew:active,
+    .device.mode-3d #finishScrew:focus,
+    .device.mode-3d #finishScrew:focus-visible,
+    .device.mode-3d #finishScrew:active {
+      outline: none;
+      box-shadow: none;
+      background: transparent;
     }
   </style>
 </head>
@@ -1737,6 +1792,7 @@
           trackTitle.textContent = title;
           trackArtist.textContent = artist;
           updateTicker({ title, artist });
+          updateMediaSession();
         }
       } catch {
         // Offline or blocked - keep fallback label
@@ -2146,7 +2202,47 @@
       speedBtns.forEach((b) => b.classList.toggle("active", parseFloat(b.dataset.speed) === playbackSpeed));
       volumePct.textContent = `${Math.round(parseFloat(volumeBar.value) * 100)}%`;
       updateSliderFill(volumeBar);
+      updateMediaSession();
     }
+
+    function updateMediaSession() {
+      if (!("mediaSession" in navigator)) return;
+      try {
+        const curTitle = (trackTitle.textContent || "Audio Gear").trim();
+        const curArtist = (trackArtist.textContent || "Audio Gear").trim();
+        if (typeof MediaMetadata !== "undefined") {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: curTitle,
+            artist: curArtist,
+            album: "Audio Gear",
+            artwork: [
+              { src: "./icon-192.png", sizes: "192x192", type: "image/png" },
+              { src: "./icon-512.png", sizes: "512x512", type: "image/png" }
+            ]
+          });
+        }
+        navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
+      } catch {
+        // Ignore on unsupported browsers
+      }
+    }
+
+    function registerMediaSessionHandlers() {
+      if (!("mediaSession" in navigator)) return;
+      const safeSet = (action, fn) => {
+        try { navigator.mediaSession.setActionHandler(action, fn); } catch {}
+      };
+      safeSet("play", () => playCurrent());
+      safeSet("pause", () => pauseCurrent());
+      safeSet("previoustrack", () => prevBtn.click());
+      safeSet("nexttrack", () => nextBtn.click());
+      safeSet("seekto", (details) => {
+        if (!onlineMode && details && Number.isFinite(details.seekTime) && audio.duration) {
+          audio.currentTime = Math.max(0, Math.min(audio.duration, details.seekTime));
+        }
+      });
+    }
+    registerMediaSessionHandlers();
 
     function renderPlaylist() {
       playlistEl.innerHTML = "";

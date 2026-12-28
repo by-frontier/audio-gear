@@ -1,4 +1,4 @@
-const CACHE_NAME = "audio-gear-pwa-v13";
+const CACHE_NAME = "audio-gear-pwa-v18";
 const APP_FILES = [
   "./",
   "./index.html",
