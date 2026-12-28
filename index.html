@@ -172,7 +172,7 @@
     /* Tkani najlonski kaiš (pokretna traka za ime izvođača) */
     .strap-slot {
       background: var(--strap-slot-bg);
-      padding: 6px 0;
+      padding: 3px 0;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.85);
@@ -180,7 +180,7 @@
 
     .ticker-wrap {
       width: 100%;
-      padding: 15px 0;
+      padding: 8px 0;
       overflow: hidden;
       user-select: none;
       /* Tekstura tkanog taktičkog najlonskog kaiša */
@@ -221,7 +221,7 @@
       gap: 18px;
       padding-right: 18px;
       font-family: var(--font-mono);
-      font-size: 18px;
+      font-size: 14px;
       font-weight: 800;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -274,14 +274,31 @@
       margin-bottom: 22px;
     }
 
+    .body-plate.has-cover {
+      padding: 11px 20px 12px;
+    }
+
+    .body-plate.has-cover .spec-row {
+      margin-bottom: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .body-plate.has-cover .progress-wrap {
+      margin-bottom: 10px;
+    }
+
     .meta.has-cover {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 6px;
       text-align: center;
-      margin-bottom: 18px;
+      margin-top: -16px;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
     }
 
     .meta.has-cover .meta-text {
@@ -333,10 +350,10 @@
     }
 
     .cover-art {
-      width: 176px;
-      height: 176px;
+      width: 124px;
+      height: 124px;
       flex-shrink: 0;
-      border-radius: 14px;
+      border-radius: 13px;
       object-fit: cover;
       border: 1px solid rgba(255, 255, 255, 0.24);
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
@@ -1320,7 +1337,7 @@
     @media (max-width: 460px) {
       body { padding: 14px; }
       .body-plate { padding: 20px 18px 22px; }
-      .ticker-item { font-size: 16px; }
+      .ticker-item { font-size: 13.5px; }
       .latch-btn { width: 46px; height: 42px; }
       .play-btn { width: 64px; height: 64px; }
     }
@@ -2455,10 +2472,28 @@
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
     }
 
+    function cleanArtistName(raw) {
+      const a = (raw ? String(raw) : "").trim();
+      const low = a.toLowerCase();
+      if (!a || low === "audio gear" || low === "moj fajl") return "";
+      return a;
+    }
+
+    function splitDisplayArtistTitle(title, artist) {
+      const t = (title ? String(title) : "").trim();
+      const a = cleanArtistName(artist);
+      if (a) return { artist: a, title: t };
+      const sepMatch = t.match(/^(.+?)\s+[\-\u2013\u2014]\s+(.+)$/);
+      if (sepMatch) {
+        return { artist: sepMatch[1].trim(), title: sepMatch[2].trim() };
+      }
+      return { artist: "", title: t };
+    }
+
     function updateTicker(track) {
       tickerTrack.innerHTML = "";
       const tTitle = (track && track.title ? String(track.title) : "").trim();
-      const tArtist = (track && track.artist ? String(track.artist) : "").trim();
+      const tArtist = cleanArtistName(track && track.artist);
       let label = "Audio Gear";
       if (tTitle && tArtist && !tTitle.toLowerCase().includes(tArtist.toLowerCase())) {
         label = `${tArtist} — ${tTitle}`;
@@ -2885,14 +2920,17 @@
 
     function applyCoverArt(coverUrl) {
       if (!coverArt || !metaBox) return;
+      const bodyPlateEl = metaBox.closest(".body-plate");
       if (coverUrl && !onlineMode) {
         coverArt.src = coverUrl;
         coverArt.hidden = false;
         metaBox.classList.add("has-cover");
+        if (bodyPlateEl) bodyPlateEl.classList.add("has-cover");
       } else {
         coverArt.removeAttribute("src");
         coverArt.hidden = true;
         metaBox.classList.remove("has-cover");
+        if (bodyPlateEl) bodyPlateEl.classList.remove("has-cover");
       }
     }
 
@@ -2940,8 +2978,9 @@
 
       trackCode.textContent = `TRK // ${String(currentIndex + 1).padStart(2, "0")}`;
       updateTicker(track);
-      trackTitle.textContent = track.title;
-      trackArtist.textContent = track.artist;
+      const dispPair = splitDisplayArtistTitle(track.title, track.artist);
+      trackTitle.textContent = dispPair.title;
+      trackArtist.textContent = dispPair.artist;
       currentTimeEl.textContent = "0:00";
       durationEl.textContent = track.duration ? formatTime(track.duration) : "0:00";
       progressBar.value = 0;
@@ -3535,12 +3574,12 @@
         if (file.webkitRelativePath && file.webkitRelativePath.includes("/")) {
           targetFolder = ensureFolder(file.webkitRelativePath.split("/")[0]);
         }
-        const record = { id, title: file.name.replace(/\.[^/.]+$/, ""), artist: "Audio Gear", duration: 0, blob: file, addedAt: Date.now(), cover: null, coverChecked: false, folder: targetFolder };
+        const record = { id, title: file.name.replace(/\.[^/.]+$/, ""), artist: "", duration: 0, blob: file, addedAt: Date.now(), cover: null, coverChecked: false, folder: targetFolder };
         const item = {
           id,
           type: "local",
           title: record.title,
-          artist: "Audio Gear",
+          artist: "",
           duration: 0,
           folder: targetFolder,
           _idbRec: record,
