@@ -172,7 +172,7 @@
     /* Tkani najlonski kaiš (pokretna traka za ime izvođača) */
     .strap-slot {
       background: var(--strap-slot-bg);
-      padding: 3px 0;
+      padding: 2px 0;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.85);
@@ -180,7 +180,7 @@
 
     .ticker-wrap {
       width: 100%;
-      padding: 8px 0;
+      padding: 5px 0;
       overflow: hidden;
       user-select: none;
       /* Tekstura tkanog taktičkog najlonskog kaiša */
@@ -221,9 +221,9 @@
       gap: 18px;
       padding-right: 18px;
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 800;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: var(--brass-hi);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
@@ -282,6 +282,9 @@
       margin-bottom: 0;
       position: relative;
       z-index: 2;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      padding: 0 2px;
     }
 
     .body-plate.has-cover .progress-wrap {
@@ -1337,7 +1340,7 @@
     @media (max-width: 460px) {
       body { padding: 14px; }
       .body-plate { padding: 20px 18px 22px; }
-      .ticker-item { font-size: 13.5px; }
+      .ticker-item { font-size: 12px; }
       .latch-btn { width: 46px; height: 42px; }
       .play-btn { width: 64px; height: 64px; }
     }
@@ -2922,6 +2925,11 @@
       if (!coverArt || !metaBox) return;
       const bodyPlateEl = metaBox.closest(".body-plate");
       if (coverUrl && !onlineMode) {
+        coverArt.onerror = () => {
+          if (coverArt.getAttribute("src") === "./icon-512.png") {
+            coverArt.src = "./icon-192.png";
+          }
+        };
         coverArt.src = coverUrl;
         coverArt.hidden = false;
         metaBox.classList.add("has-cover");
@@ -2976,7 +2984,7 @@
       demoElapsed = 0;
       demoStep = 0;
 
-      trackCode.textContent = `TRK // ${String(currentIndex + 1).padStart(2, "0")}`;
+      trackCode.textContent = `#${String(currentIndex + 1).padStart(2, "0")}`;
       updateTicker(track);
       const dispPair = splitDisplayArtistTitle(track.title, track.artist);
       trackTitle.textContent = dispPair.title;
@@ -3113,7 +3121,7 @@
       volumePct.textContent = `${Math.round(parseFloat(volumeBar.value) * 100)}%`;
       updateSliderFill(volumeBar);
       const curTrk = playlist[currentIndex];
-      applyCoverArt(!onlineMode && curTrk ? curTrk.cover : null);
+      applyCoverArt(!onlineMode && curTrk ? (curTrk.cover || "./icon-512.png") : null);
       updateMediaSession();
     }
 
@@ -3896,7 +3904,7 @@
             id: rec.id,
             type: "local",
             title: rec.title || "Audio Gear",
-            artist: (rec.artist && rec.artist !== "Moj Fajl") ? rec.artist : "Audio Gear",
+            artist: (rec.artist && rec.artist !== "Moj Fajl" && rec.artist !== "Audio Gear") ? rec.artist : "",
             duration: Number.isFinite(rec.duration) ? rec.duration : 0,
             cover: rec.cover || null,
             folder: typeof rec.folder === "string" ? rec.folder : "",
