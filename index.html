@@ -577,22 +577,64 @@
       border-color: var(--brass);
     }
 
+    .search-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-row .search-input {
+      flex: 1;
+      min-width: 0;
+      margin-bottom: 0;
+    }
+
+    .add-btns-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .file-btn {
+      flex: 1;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 12px;
+      padding: 10px 10px;
       border-radius: 8px;
       border: 1px dashed rgba(201, 166, 76, 0.55);
       background: rgba(201, 166, 76, 0.08);
       color: var(--brass-hi);
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       cursor: pointer;
-      margin-bottom: 10px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .del-mode-box {
+      width: 38px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .del-mode-box.active {
+      border-color: rgba(235, 95, 95, 0.85);
+      background: rgba(215, 65, 65, 0.24);
+      box-shadow: inset 0 0 0 2px rgba(235, 95, 95, 0.25);
+    }
+
+    .playlist:not(.show-delete) .rm-btn {
+      display: none !important;
     }
 
     #fileInput {
@@ -1478,9 +1520,16 @@
       </div>
 
       <div class="drawer-section active" id="sec-playlist">
-        <input type="search" class="search-input" id="searchInput" placeholder="Pretraži pesme..." aria-label="Pretraži pesme" />
-        <label class="file-btn" for="fileInput">+ Dodaj svoje pesme (.mp3, .wav...)</label>
-        <input type="file" id="fileInput" accept="audio/*" multiple />
+        <div class="search-row">
+          <input type="search" class="search-input" id="searchInput" placeholder="Pretraži pesme..." aria-label="Pretraži pesme" />
+          <button type="button" class="del-mode-box" id="delModeBtn" aria-label="Prikaži ili sakrij dugmad za brisanje" aria-pressed="false" title="Uključi/isključi brisanje pesama"></button>
+        </div>
+        <div class="add-btns-row">
+          <label class="file-btn" for="fileInput">+ Dodaj pesme</label>
+          <label class="file-btn" for="folderInput">+ Ceo folder</label>
+        </div>
+        <input type="file" id="fileInput" accept=".mp3,.wav,.ogg,.m4a,.flac,.aac,.opus,audio/*" multiple />
+        <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
         <ul class="playlist" id="playlist"></ul>
       </div>
 
@@ -1592,6 +1641,16 @@
     const searchInput = document.getElementById("searchInput");
     const fileInput = document.getElementById("fileInput");
     const playlistEl = document.getElementById("playlist");
+    const delModeBtn = document.getElementById("delModeBtn");
+    let showDeleteMode = false;
+    function setDeleteMode(on) {
+      showDeleteMode = !!on;
+      if (playlistEl) playlistEl.classList.toggle("show-delete", showDeleteMode);
+      if (delModeBtn) {
+        delModeBtn.classList.toggle("active", showDeleteMode);
+        delModeBtn.setAttribute("aria-pressed", showDeleteMode ? "true" : "false");
+      }
+    }
 
     const embedInput = document.getElementById("embedInput");
     const embedLoadBtn = document.getElementById("embedLoadBtn");
@@ -2461,7 +2520,7 @@
 
         const rm = document.createElement("button");
         rm.type = "button";
-        rm.className = "mini-icon-btn" + (track.type === "demo" ? " hidden" : "");
+        rm.className = "mini-icon-btn rm-btn" + (track.type === "demo" ? " hidden" : "");
         rm.textContent = "×";
         rm.title = "Ukloni";
         rm.addEventListener("click", (e) => {
@@ -2655,7 +2714,8 @@
     }
 
     openDrawerBtn.addEventListener("click", () => drawer.classList.add("open"));
-    closeDrawerBtn.addEventListener("click", () => drawer.classList.remove("open"));
+    closeDrawerBtn.addEventListener("click", () => { setDeleteMode(false); drawer.classList.remove("open"); });
+    if (delModeBtn) delModeBtn.addEventListener("click", () => setDeleteMode(!showDeleteMode));
 
     function applyTab(tabName) {
       activeTab = ["playlist", "online", "settings"].includes(tabName) ? tabName : "playlist";
@@ -2702,9 +2762,15 @@
       renderPlaylist();
     });
 
-    fileInput.addEventListener("change", (e) => {
-      const files = Array.from(e.target.files).filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a|flac|aac)$/i.test(f.name));
-      if (!files.length) return;
+    const folderInput = document.getElementById("folderInput");
+
+    function importAudioFiles(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i.test(f.name));
+      if (!files.length) {
+        showToast("Nema audio fajlova");
+        return;
+      }
+      files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
       const firstNew = playlist.length;
       files.forEach((file) => {
         const url = URL.createObjectURL(file);
@@ -2737,11 +2803,22 @@
         });
         playlist.push(item);
       });
-      fileInput.value = "";
       loadTrack(firstNew, true);
       drawer.classList.remove("open");
       showToast(files.length === 1 ? "Pesma dodata" : `Dodato ${files.length} pesama`);
+    }
+
+    fileInput.addEventListener("change", (e) => {
+      importAudioFiles(e.target.files);
+      fileInput.value = "";
     });
+
+    if (folderInput) {
+      folderInput.addEventListener("change", (e) => {
+        importAudioFiles(e.target.files);
+        folderInput.value = "";
+      });
+    }
 
     frontOnlineCloseBtn.addEventListener("click", () => exitOnlineMode(true));
 
