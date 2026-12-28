@@ -21,10 +21,7 @@
 - **Donji desni šraf** — menja **finiš (1–5)**
 
 ## Kako instalirati na telefon (GitHub Pages)
-1. Otpakuj `audio_gear.zip` i otpremi sve fajlove direktno u glavni folder repozitorijuma (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `README.md`).
-2. Otvori **Settings → Pages** → pod **Branch** izaberi **`main`** i **`/ (root)`** → **Save**.
-3. Otvori [https://by-frontier.github.io/audio-gear/](https://by-frontier.github.io/audio-gear/) na telefonu:
+Otvori [https://by-frontier.github.io/audio-gear/](https://by-frontier.github.io/audio-gear/) na telefonu:
    - **Android (Chrome)**: meni (`⋮`) → **Instaliraj aplikaciju** *(ili **Dodaj na početni ekran**)*
    - **iPhone (Safari)**: **Share** → **Add to Home Screen**
 
-Ažuriranje: zameni fajlove na GitHub-u — nova verzija se automatski učitava (`sw.js` keš: `audio-gear-pwa-v17`).
