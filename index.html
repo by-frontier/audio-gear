@@ -679,10 +679,125 @@
     }
 
     .folder-bar {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      position: relative;
+      display: block;
       margin-bottom: 10px;
+    }
+
+    .folder-drop-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.30);
+      color: var(--brass-hi);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .folder-drop-btn.open {
+      background: var(--strap-slot-bg);
+      border-color: var(--brass);
+    }
+
+    .folder-drop-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: left;
+      flex: 1;
+    }
+
+    .folder-drop-meta {
+      color: var(--silver);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .folder-drop-arrow {
+      flex-shrink: 0;
+      font-size: 11px;
+      line-height: 1;
+      color: var(--silver);
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .folder-drop-btn.open .folder-drop-arrow {
+      transform: rotate(180deg);
+      color: var(--brass-hi);
+    }
+
+    .folder-drop-panel {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #0f1114;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .folder-drop-panel.open {
+      display: flex;
+    }
+
+    .folder-drop-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.03);
+      color: rgba(244, 245, 246, 0.88);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .folder-drop-item.active {
+      border-color: var(--brass);
+      background: rgba(201, 166, 76, 0.16);
+      color: var(--brass-hi);
+    }
+
+    .folder-drop-item-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      text-align: left;
+    }
+
+    .folder-drop-item-count {
+      flex-shrink: 0;
+      font-size: 9.5px;
+      color: var(--silver);
+      opacity: 0.8;
     }
 
     .folder-chip {
@@ -1875,6 +1990,7 @@
     if (addMenuBtn) {
       addMenuBtn.addEventListener("click", () => {
         const nextOpen = !(addMenuPanel && addMenuPanel.classList.contains("open"));
+        if (nextOpen && typeof setFolderMenuOpen === "function") setFolderMenuOpen(false);
         setAddMenuOpen(nextOpen);
       });
     }
@@ -1897,6 +2013,7 @@
       showDeleteMode = !!on;
       if (playlistEl) playlistEl.classList.toggle("show-delete", showDeleteMode);
       if (folderBarEl) folderBarEl.classList.toggle("show-delete", showDeleteMode);
+      if (showDeleteMode && folders.length > 0 && typeof setFolderMenuOpen === "function") setFolderMenuOpen(true);
       if (delModeBtn) {
         delModeBtn.classList.toggle("active", showDeleteMode);
         delModeBtn.setAttribute("aria-pressed", showDeleteMode ? "true" : "false");
@@ -1912,69 +2029,127 @@
       return clean;
     }
 
+    let folderMenuOpen = false;
+    function setFolderMenuOpen(open) {
+      folderMenuOpen = !!open;
+      if (!folderBarEl) return;
+      const btn = folderBarEl.querySelector(".folder-drop-btn");
+      const panel = folderBarEl.querySelector(".folder-drop-panel");
+      if (btn) {
+        btn.classList.toggle("open", folderMenuOpen);
+        btn.setAttribute("aria-expanded", folderMenuOpen ? "true" : "false");
+      }
+      if (panel) panel.classList.toggle("open", folderMenuOpen);
+    }
+
     function renderFolderBar() {
       if (!folderBarEl) return;
       folderBarEl.innerHTML = "";
       if (folders.length === 0) {
+        folderMenuOpen = false;
         folderBarEl.style.display = "none";
         return;
       }
-      folderBarEl.style.display = "grid";
+      folderBarEl.style.display = "block";
 
-      const allChip = document.createElement("button");
-      allChip.type = "button";
-      allChip.className = "folder-chip" + (activeFolder === "" ? " active" : "");
-      allChip.textContent = "Sve";
-      allChip.addEventListener("click", () => {
-        activeFolder = "";
-        saveSettings();
-        renderFolderBar();
-        renderPlaylist();
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "folder-drop-btn" + (folderMenuOpen ? " open" : "");
+      btn.setAttribute("aria-expanded", folderMenuOpen ? "true" : "false");
+      btn.setAttribute("aria-haspopup", "listbox");
+
+      const currentLabel = activeFolder ? activeFolder : "Sve";
+      const currentCount = activeFolder
+        ? playlist.filter((t) => t.folder === activeFolder).length
+        : playlist.length;
+
+      const lbl = document.createElement("span");
+      lbl.className = "folder-drop-label";
+      lbl.textContent = currentLabel;
+      btn.appendChild(lbl);
+
+      const meta = document.createElement("span");
+      meta.className = "folder-drop-meta";
+      meta.textContent = String(currentCount);
+      btn.appendChild(meta);
+
+      const arrow = document.createElement("span");
+      arrow.className = "folder-drop-arrow";
+      arrow.textContent = "▾";
+      arrow.setAttribute("aria-hidden", "true");
+      btn.appendChild(arrow);
+
+      const panel = document.createElement("div");
+      panel.className = "folder-drop-panel" + (folderMenuOpen ? " open" : "");
+      panel.setAttribute("role", "listbox");
+
+      btn.addEventListener("click", () => {
+        if (typeof setAddMenuOpen === "function") setAddMenuOpen(false);
+      if (typeof setFolderMenuOpen === "function") setFolderMenuOpen(false);
+        setFolderMenuOpen(!folderMenuOpen);
       });
-      folderBarEl.appendChild(allChip);
 
-      folders.forEach((fname, idx) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "folder-chip" + (activeFolder === fname ? " active" : "");
-        const lbl = document.createElement("span"); lbl.className = "folder-chip-label"; lbl.textContent = fname; chip.appendChild(lbl);
+      const makeItem = (label, fname, count) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "folder-drop-item" + (activeFolder === fname ? " active" : "");
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", activeFolder === fname ? "true" : "false");
 
-        const x = document.createElement("span");
-        x.className = "folder-chip-x";
-        x.textContent = "×";
-        x.title = "Ukloni folder (pesme ostaju)";
-        x.addEventListener("click", (e) => {
-          e.stopPropagation();
-          folders = folders.filter((f) => f !== fname);
-          if (activeFolder === fname) activeFolder = "";
-          playlist.forEach((t) => {
-            if (t.folder === fname) {
-              t.folder = "";
-              if (t._idbRec) {
-                t._idbRec.folder = "";
-                idbPutTrack(t._idbRec);
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "folder-drop-item-name";
+        nameSpan.textContent = label;
+        item.appendChild(nameSpan);
+
+        const countSpan = document.createElement("span");
+        countSpan.className = "folder-drop-item-count";
+        countSpan.textContent = String(count);
+        item.appendChild(countSpan);
+
+        if (fname) {
+          const x = document.createElement("span");
+          x.className = "folder-chip-x";
+          x.textContent = "×";
+          x.title = "Ukloni folder (pesme ostaju)";
+          x.addEventListener("click", (e) => {
+            e.stopPropagation();
+            folders = folders.filter((f) => f !== fname);
+            if (activeFolder === fname) activeFolder = "";
+            playlist.forEach((t) => {
+              if (t.folder === fname) {
+                t.folder = "";
+                if (t._idbRec) {
+                  t._idbRec.folder = "";
+                  idbPutTrack(t._idbRec);
+                }
               }
-            }
+            });
+            saveSettings();
+            renderFolderBar();
+            renderPlaylist();
+            showToast("Folder uklonjen");
           });
-          saveSettings();
-          renderFolderBar();
-          renderPlaylist();
-          showToast("Folder uklonjen");
-        });
-        chip.appendChild(x);
-
-        chip.addEventListener("click", () => {
-          activeFolder = fname;
-          saveSettings();
-          renderFolderBar();
-          renderPlaylist();
-        });
-        const totalChips = folders.length + 1;
-        if (totalChips % 2 === 1 && idx === folders.length - 1) {
-          chip.style.gridColumn = "1 / -1";
+          item.appendChild(x);
         }
-        folderBarEl.appendChild(chip);
+
+        item.addEventListener("click", () => {
+          activeFolder = fname;
+          folderMenuOpen = false;
+          saveSettings();
+          renderFolderBar();
+          renderPlaylist();
+        });
+        return item;
+      };
+
+      panel.appendChild(makeItem("Sve", "", playlist.length));
+      folders.forEach((fname) => {
+        const cnt = playlist.filter((t) => t.folder === fname).length;
+        panel.appendChild(makeItem(fname, fname, cnt));
       });
+
+      folderBarEl.appendChild(btn);
+      folderBarEl.appendChild(panel);
     }
 
     const folderInlineBox = document.getElementById("folderInlineBox");
@@ -2005,6 +2180,7 @@
 
     function openFolderBox(track) {
       if (typeof setAddMenuOpen === "function") setAddMenuOpen(false);
+      if (typeof setFolderMenuOpen === "function") setFolderMenuOpen(false);
       movingTrackRef = track || null;
       if (!folderInlineBox) return;
       folderInlineBox.classList.add("open");
@@ -2886,7 +3062,25 @@
     }
     registerMediaSessionHandlers();
 
+    function syncFolderCounts() {
+      if (!folderBarEl || folders.length === 0) return;
+      const meta = folderBarEl.querySelector(".folder-drop-meta");
+      if (meta) {
+        meta.textContent = String(activeFolder
+          ? playlist.filter((t) => t.folder === activeFolder).length
+          : playlist.length);
+      }
+      const counts = folderBarEl.querySelectorAll(".folder-drop-item-count");
+      if (counts.length === folders.length + 1) {
+        counts[0].textContent = String(playlist.length);
+        folders.forEach((fn, i) => {
+          counts[i + 1].textContent = String(playlist.filter((t) => t.folder === fn).length);
+        });
+      }
+    }
+
     function renderPlaylist() {
+      syncFolderCounts();
       playlistEl.innerHTML = "";
       const q = searchQuery.trim().toLowerCase();
       const items = playlist
