@@ -1,7 +1,7 @@
 {
-  "name": "Gear Audio — Muzički Plejer",
-  "short_name": "Gear Audio",
-  "description": "Jednostavan muzički plejer sa 5 finiša, 3D režimom, plejlistom, ekvilajzerom i podrškom za lokalne i onlajn pesme.",
+  "name": "Audio Gear",
+  "short_name": "Audio Gear",
+  "description": "Audio Gear — Hi-Fi muzička aplikacija sa 5 finiša, 3D režimom, plejlistom i ekvilajzerom.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

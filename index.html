@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gear Audio — Muzički Plejer</title>
+  <title>Audio Gear</title>
   <meta name="theme-color" content="#15171a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Gear Audio" />
+  <meta name="apple-mobile-web-app-title" content="Audio Gear" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
@@ -766,6 +766,36 @@
       outline: none;
     }
 
+    .embed-clear {
+      width: 100%;
+      margin-top: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--silver);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .embed-clear:hover,
+    .embed-clear:active {
+      background: rgba(210, 80, 80, 0.22);
+      border-color: rgba(235, 110, 110, 0.55);
+      color: #fff;
+    }
+
+    .embed-clear:disabled {
+      opacity: 0.35;
+      cursor: default;
+      pointer-events: none;
+    }
+
     .embed-load {
       border: 1px solid var(--latch-border);
       background: linear-gradient(180deg, var(--brass-hi), var(--brass));
@@ -1271,7 +1301,7 @@
       <div class="etch-group">
         <span class="etch-line" aria-hidden="true"></span>
         <span class="pin" aria-hidden="true"></span>
-        <span class="brand">Gear Audio</span>
+        <span class="brand">Audio Gear</span>
       </div>
       <button class="pin" id="openDrawerBtn" type="button" title="Meni" aria-label="Otvori meni"></button>
     </header>
@@ -1304,7 +1334,7 @@
         </div>
       </div>
 
-      <div class="front-online-dock" id="frontOnlineDock" aria-label="Onlajn plejer">
+      <div class="front-online-dock" id="frontOnlineDock" aria-label="Audio Gear Onlajn">
         <iframe id="frontOnlineFrame" title="Onlajn reprodukcija" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
         <div class="front-online-actions">
           <a class="front-online-open" id="frontOnlineOpenLink" href="#" target="_blank" rel="noopener noreferrer">Otvori na YouTube / Spotify</a>
@@ -1374,6 +1404,7 @@
           </div>
           <iframe id="embedFrame" title="Onlajn plejlista" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
         </div>
+        <button type="button" class="embed-clear" id="embedClearBtn" title="Isključi i skloni onlajn link" aria-label="Skloni onlajn link">Skloni</button>
       </div>
 
       <div class="drawer-section" id="sec-settings">
@@ -1471,6 +1502,7 @@
 
     const embedInput = document.getElementById("embedInput");
     const embedLoadBtn = document.getElementById("embedLoadBtn");
+    const embedClearBtn = document.getElementById("embedClearBtn");
     const embedFrame = document.getElementById("embedFrame");
     const embedPlaceholder = document.getElementById("embedPlaceholder");
 
@@ -1669,14 +1701,45 @@
 
     function updateTicker(track) {
       tickerTrack.innerHTML = "";
-      for (let i = 0; i < 8; i++) {
+      const tTitle = (track && track.title ? String(track.title) : "").trim();
+      const tArtist = (track && track.artist ? String(track.artist) : "").trim();
+      let label = "Audio Gear";
+      if (tTitle && tArtist && !tTitle.toLowerCase().includes(tArtist.toLowerCase())) {
+        label = `${tTitle} — ${tArtist}`;
+      } else {
+        label = tTitle || tArtist || "Audio Gear";
+      }
+      for (let i = 0; i < 6; i++) {
         const span = document.createElement("span");
         span.className = "ticker-item";
-        span.appendChild(document.createTextNode(track.artist));
+        span.appendChild(document.createTextNode(label));
         const dot = document.createElement("span");
         dot.className = "ticker-sep";
         span.appendChild(dot);
         tickerTrack.appendChild(span);
+      }
+    }
+
+    async function fetchOnlineMeta(rawUrl, kind) {
+      if (!rawUrl || (kind !== "youtube" && kind !== "spotify")) return;
+      const endpoint = kind === "youtube"
+        ? `https://www.youtube.com/oembed?url=${encodeURIComponent(rawUrl)}&format=json`
+        : `https://open.spotify.com/oembed?url=${encodeURIComponent(rawUrl)}`;
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!onlineActive || lastEmbedUrl !== rawUrl) return;
+        const title = (data && data.title ? String(data.title) : "").trim();
+        const artist = (data && data.author_name ? String(data.author_name) : "").trim()
+          || (kind === "youtube" ? "YouTube" : "Spotify");
+        if (title) {
+          trackTitle.textContent = title;
+          trackArtist.textContent = artist;
+          updateTicker({ title, artist });
+        }
+      } catch {
+        // Offline or blocked - keep fallback label
       }
     }
 
@@ -2254,7 +2317,8 @@
       trackCode.textContent = parsed.kind === "youtube" ? "ONLINE // YT" : "ONLINE // SP";
       trackTitle.textContent = parsed.title;
       trackArtist.textContent = parsed.artist;
-      updateTicker({ artist: `${parsed.artist.toUpperCase()} • ONLAJN` });
+      updateTicker({ title: parsed.title, artist: parsed.artist });
+      fetchOnlineMeta(lastEmbedUrl, parsed.kind);
       durationEl.textContent = "LIVE";
       currentTimeEl.textContent = "—";
       progressBar.value = 0;
@@ -2275,7 +2339,30 @@
       document.querySelector(".device").classList.remove("is-online");
       frontOnlineFrame.src = "";
       saveSettings();
+      if (typeof updateEmbedClearBtn === "function") updateEmbedClearBtn();
       if (reloadLocal) loadTrack(currentIndex, false);
+    }
+
+    function updateEmbedClearBtn() {
+      if (!embedClearBtn) return;
+      const hasLink = !!(embedInput.value.trim() || lastEmbedUrl || onlineMode || embedFrame.getAttribute("src"));
+      embedClearBtn.disabled = !hasLink;
+    }
+
+    function clearOnlineLink() {
+      const wasOnline = !!onlineMode;
+      if (wasOnline) {
+        exitOnlineMode(true);
+      }
+      lastEmbedUrl = "";
+      embedInput.value = "";
+      embedFrame.removeAttribute("src");
+      embedFrame.style.display = "none";
+      embedPlaceholder.style.display = "flex";
+      onlineActive = false;
+      saveSettings();
+      updateEmbedClearBtn();
+      showToast("Onlajn link uklonjen");
     }
 
     function startSleep(min) {
@@ -2409,8 +2496,15 @@
       embedFrame.style.display = "block";
       embedPlaceholder.style.display = "none";
       activateOnlineOnFront(parsed, true, true);
-      showToast(parsed.kind === "youtube" ? "YouTube povezan na Play" : "Spotify ubačen na plejer");
+      updateEmbedClearBtn();
+      showToast(parsed.kind === "youtube" ? "YouTube povezan na Play" : "Spotify ubačen u Audio Gear");
     });
+
+    if (embedClearBtn) {
+      embedClearBtn.addEventListener("click", clearOnlineLink);
+    }
+    embedInput.addEventListener("input", updateEmbedClearBtn);
+    updateEmbedClearBtn();
 
     volumeBar.addEventListener("input", () => {
       const v = parseFloat(volumeBar.value);
