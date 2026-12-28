@@ -652,10 +652,9 @@
     }
 
     .track-item {
-      display: grid;
-      grid-template-columns: 1fr auto auto auto;
+      display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       padding: 9px 11px;
       border-radius: 8px;
       border: 1px solid transparent;
@@ -671,7 +670,7 @@
       border-color: rgba(201, 166, 76, 0.5);
     }
 
-    .track-info { min-width: 0; }
+    .track-info { flex: 1; min-width: 0; text-align: left; }
 
     .track-item-title {
       font-size: 13px;
