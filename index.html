@@ -999,6 +999,57 @@
       display: none !important;
     }
 
+    .clear-all-row {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin: 6px 0 2px;
+    }
+
+    .clear-all-row[hidden] {
+      display: none;
+    }
+
+    .clear-all-box {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .clear-all-box.active {
+      border-color: rgba(235, 95, 95, 0.85);
+      background: rgba(215, 65, 65, 0.26);
+      box-shadow: inset 0 0 0 2px rgba(235, 95, 95, 0.25);
+    }
+
+    .clear-all-btn {
+      flex-shrink: 0;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(235, 95, 95, 0.72);
+      background: rgba(215, 65, 65, 0.20);
+      color: #ffb0b0;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .clear-all-btn[hidden] {
+      display: none;
+    }
+
     .drawer-resize-handle {
       flex-shrink: 0;
       display: flex;
@@ -1930,6 +1981,10 @@
           </div>
         </div>
         <ul class="playlist" id="playlist"></ul>
+        <div class="clear-all-row" id="clearAllRow" hidden>
+          <button type="button" class="clear-all-btn" id="clearAllBtn" hidden>Obriši sve</button>
+          <button type="button" class="clear-all-box" id="clearAllBox" aria-label="Prikaži dugme Obriši sve" aria-pressed="false" title="Obriši sve pesme"></button>
+        </div>
         <div class="drawer-resize-handle" id="drawerResizeHandle" role="separator" aria-label="Razvuci listu nadole" title="Prevuci nadole za veću listu"><span></span></div>
       </div>
 
@@ -2084,6 +2139,71 @@
         delModeBtn.classList.toggle("active", showDeleteMode);
         delModeBtn.setAttribute("aria-pressed", showDeleteMode ? "true" : "false");
       }
+      if (typeof updateClearAllBtn === "function") updateClearAllBtn();
+    }
+
+    const clearAllRow = document.getElementById("clearAllRow");
+    const clearAllBox = document.getElementById("clearAllBox");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+    let clearAllArmed = false;
+    let clearAllTimer = null;
+
+    function disarmClearAll() {
+      clearAllArmed = false;
+      if (clearAllTimer) { clearTimeout(clearAllTimer); clearAllTimer = null; }
+      if (clearAllBtn) clearAllBtn.hidden = true;
+      if (clearAllBox) {
+        clearAllBox.classList.remove("active");
+        clearAllBox.setAttribute("aria-pressed", "false");
+      }
+    }
+
+    function updateClearAllBtn() {
+      if (!clearAllRow) return;
+      const shouldShow = activeFolder === "" && playlist.length > 0;
+      clearAllRow.hidden = !shouldShow;
+      if (!shouldShow) disarmClearAll();
+    }
+
+    if (clearAllBox) {
+      clearAllBox.addEventListener("click", () => {
+        if (!playlist.length || activeFolder !== "") return;
+        if (clearAllArmed) {
+          disarmClearAll();
+          return;
+        }
+        clearAllArmed = true;
+        clearAllBox.classList.add("active");
+        clearAllBox.setAttribute("aria-pressed", "true");
+        if (clearAllBtn) {
+          clearAllBtn.textContent = "Obriši sve";
+          clearAllBtn.hidden = false;
+        }
+        if (clearAllTimer) clearTimeout(clearAllTimer);
+        clearAllTimer = setTimeout(disarmClearAll, 5000);
+      });
+    }
+
+    if (clearAllBtn) {
+      clearAllBtn.addEventListener("click", () => {
+        if (!clearAllArmed || !playlist.length || activeFolder !== "") return;
+        disarmClearAll();
+        playlist.forEach((t) => {
+          if (t && t.url) {
+            try { URL.revokeObjectURL(t.url); } catch {}
+          }
+        });
+        playlist.length = 0;
+        favoriteIds.clear();
+        activeFolder = "";
+        idbClearAllTracks();
+        renderEmptyPlayerState();
+        renderFolderBar();
+        renderPlaylist();
+        saveSettings();
+        setDeleteMode(false);
+        showToast("Sve pesme su obrisane");
+      });
     }
 
     function ensureFolder(name) {
@@ -2577,6 +2697,20 @@
         // Ignore if storage blocked or full
       }
     }
+    async function idbClearAllTracks() {
+      try {
+        const db = await openTracksDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {
+        // Ignore IDB clear errors
+      }
+    }
+
     async function idbDeleteTrack(id) {
       try {
         const db = await openTracksDb();
@@ -3277,6 +3411,7 @@
 
     function renderPlaylist() {
       syncFolderCounts();
+      if (typeof updateClearAllBtn === "function") updateClearAllBtn();
       playlistEl.innerHTML = "";
       const q = searchQuery.trim().toLowerCase();
       const items = playlist
