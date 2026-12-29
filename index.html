@@ -2980,7 +2980,8 @@
       saveSettings();
 
       stopDemo();
-      audio.pause();
+      isTransitioning = !!autoPlay;
+      if (!autoPlay) audio.pause();
       demoElapsed = 0;
       demoStep = 0;
 
@@ -2997,18 +2998,22 @@
       if (track.type === "local") {
         audio.src = track.url;
         applyPlaybackRate();
-        audio.load();
       } else {
         audio.removeAttribute("src");
       }
 
-      isPlaying = false;
+      if (!autoPlay) isPlaying = false;
       updateUI();
       renderPlaylist();
-      if (autoPlay) playCurrent();
+      if (autoPlay) {
+        playCurrent(true);
+      }
     }
 
-    function playCurrent() {
+    let isTransitioning = false;
+    let consecutivePlayErrors = 0;
+
+    function playCurrent(fromAutoAdvance = false) {
       if (onlineMode === "youtube") {
         ytCommand("playVideo");
         isPlaying = true;
@@ -3030,29 +3035,39 @@
         ensureAudio();
         attachAudio();
         applyPlaybackRate();
-        const startAudioPlay = () => {
-          audio.play().then(() => {
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        const p = audio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            isTransitioning = false;
+            consecutivePlayErrors = 0;
             isPlaying = true;
             updateUI();
             registerMediaSessionHandlers();
             syncMediaPositionState(true);
           }).catch(() => {
+            if (fromAutoAdvance && playlist.length > 1 && consecutivePlayErrors < Math.min(3, playlist.length)) {
+              consecutivePlayErrors += 1;
+              loadTrack(nextIndex(), true);
+              return;
+            }
+            isTransitioning = false;
+            consecutivePlayErrors = 0;
             isPlaying = false;
             updateUI();
           });
-        };
-        if (audioCtx && audioCtx.state === "suspended") {
-          Promise.race([
-            audioCtx.resume().catch(() => {}),
-            new Promise((res) => setTimeout(res, 180))
-          ]).then(startAudioPlay);
         } else {
-          startAudioPlay();
+          isTransitioning = false;
+          isPlaying = true;
+          updateUI();
         }
       }
     }
 
     function pauseCurrent() {
+      isTransitioning = false;
       if (onlineMode === "youtube") {
         ytCommand("pauseVideo");
         isPlaying = false;
@@ -3520,7 +3535,25 @@
       }, 1000);
     }
 
-    openDrawerBtn.addEventListener("click", () => drawer.classList.add("open"));
+    function scrollToActiveTrack() {
+      if (!playlistEl) return;
+      const activeEl = playlistEl.querySelector(".track-item.active");
+      if (!activeEl) return;
+      const doScroll = () => {
+        const listRect = playlistEl.getBoundingClientRect();
+        if (!listRect.height) return;
+        const actRect = activeEl.getBoundingClientRect();
+        const delta = (actRect.top + actRect.height / 2) - (listRect.top + listRect.height / 2);
+        const targetTop = playlistEl.scrollTop + delta;
+        playlistEl.scrollTop = Math.max(0, targetTop);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(doScroll));
+    }
+
+    openDrawerBtn.addEventListener("click", () => {
+      drawer.classList.add("open");
+      if (activeTab === "playlist") scrollToActiveTrack();
+    });
     const drawerResizeHandle = document.getElementById("drawerResizeHandle");
     const mainDeviceEl = document.querySelector(".device");
     let drawerBaseHeight = 0;
@@ -3574,6 +3607,9 @@
       document.querySelectorAll(".drawer-section").forEach((s) => {
         s.classList.toggle("active", s.id === `sec-${activeTab}`);
       });
+      if (activeTab === "playlist" && drawer.classList.contains("open")) {
+        scrollToActiveTrack();
+      }
     }
 
     tabBtns.forEach((btn) => {
@@ -3796,7 +3832,7 @@
     });
 
     audio.addEventListener("pause", () => {
-      if (audio.ended) return;
+      if (audio.ended || isTransitioning) return;
       if (isPlaying && onlineMode !== "youtube" && onlineMode !== "spotify") {
         isPlaying = false;
         updateUI();
