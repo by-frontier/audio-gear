@@ -2798,6 +2798,12 @@
       }
     }
 
+    function isEqFlat() {
+      return (parseInt(bassSlider.value, 10) || 0) === 0
+        && (parseInt(midSlider.value, 10) || 0) === 0
+        && (parseInt(trebleSlider.value, 10) || 0) === 0;
+    }
+
     function updateEqUI() {
       const b = parseInt(bassSlider.value, 10) || 0;
       const m = parseInt(midSlider.value, 10) || 0;
@@ -3166,10 +3172,14 @@
       if (track.type === "demo") {
         startDemo(track);
       } else {
-        ensureAudio();
-        attachAudio();
+        if (!isEqFlat() || mediaAttached) {
+          ensureAudio();
+          attachAudio();
+        } else {
+          audio.volume = parseFloat(volumeBar.value);
+        }
         applyPlaybackRate();
-        if (audioCtx && audioCtx.state === "suspended") {
+        if (mediaAttached && audioCtx && audioCtx.state === "suspended") {
           audioCtx.resume().catch(() => {});
         }
         const p = audio.play();
@@ -3921,7 +3931,14 @@
     });
 
     [bassSlider, midSlider, trebleSlider].forEach((sl) => {
-      sl.addEventListener("input", () => { updateEqUI(); saveSettings(); });
+      sl.addEventListener("input", () => {
+        updateEqUI();
+        if (!isEqFlat() && !mediaAttached) {
+          ensureAudio();
+          attachAudio();
+        }
+        saveSettings();
+      });
     });
 
     if (eqResetBtn) {
